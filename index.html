@@ -28,7 +28,7 @@ small{color:var(--mu);font-size:12px}
 .dh{margin:20px 0 0;padding-bottom:6px;border-bottom:1px solid var(--tx);font-weight:600;font-size:13px}
 .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
 .it>b:last-child{text-align:right;white-space:nowrap}
-.ic{width:40px;height:40px;border:1px solid var(--bd);display:grid;place-items:center;font-size:19px;flex:none;filter:grayscale(1)}
+.ic{width:40px;height:40px;border:1px solid var(--bd);display:grid;place-items:center;font-size:19px;flex:none}
 .mid{flex:1;min-width:0;display:flex;flex-direction:column}
 .mid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .em{text-align:center;color:var(--mu);margin:40px 0;line-height:1.6}
@@ -41,7 +41,7 @@ small{color:var(--mu);font-size:12px}
 .lg{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .lg:last-child{border:0}
 .dot{width:12px;height:12px;border:1px solid var(--bd);flex:none}
-.lg span:nth-child(2){flex:1;filter:grayscale(1)}
+.lg span:nth-child(2){flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav div{max-width:480px;margin:0 auto;display:flex}
 nav button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -57,7 +57,7 @@ label{display:block;font-size:12px;color:var(--mu);margin:12px 0 6px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);padding:12px}
 input:focus,select:focus,textarea:focus{border-color:var(--tx)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--bd);background:var(--card);padding:8px 12px;font-size:13px;display:flex;gap:6px;align-items:center;filter:grayscale(1)}
+.chip{border:1px solid var(--bd);background:var(--card);padding:8px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
 .chip.on{border-color:var(--pri);background:var(--pri);color:var(--onp)}
 .btn{width:100%;margin-top:16px;padding:14px;border:0;background:var(--pri);color:var(--onp);font-weight:600;font-size:15px}
 .btn.out{background:none;border:1px solid var(--pri);color:var(--pri);margin-top:12px}
@@ -133,6 +133,7 @@ function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}
 const mnav=()=>`<div class="mn"><button onclick="mv(-1)" aria-label="Bulan sebelumnya">‹</button><b>${BLN[M]} ${Y}</b><button onclick="mv(1)" aria-label="Bulan berikutnya">›</button></div>`;
 const SG=/^\s*[-−–]/;
 const fm=(v,sg)=>{v=String(v);const n=v.replace(/\D/g,"").replace(/^0+(?=\d)/,"");return (sg&&SG.test(v)?"-":"")+n.replace(/\B(?=(\d{3})+(?!\d))/g,",")};
+const snum=v=>(SG.test(String(v))?-1:1)*num(v);
 function fmi(e,sg){const p=e.selectionStart||0,l=e.value.length;e.value=fm(e.value,sg);const q=Math.max(0,p+e.value.length-l);try{e.setSelectionRange(q,q)}catch(x){}}
 function go(t){tab=t;ai=0;render()}
 const nf=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("id-ID");
@@ -203,11 +204,11 @@ function adet(){const a=S.acc.find(x=>x.id===ai);if(!a){ai=0;return accs()}
  const days=[...new Set(mine.filter(t=>t.d.startsWith(Y+"-"+pad(M+1))).map(t=>t.d))].sort().reverse();
  if(!days.length)return h+`<p class="em">Belum ada aktivitas akun ini di bulan ini.</p>`;
  return h+days.map(d=>{const l=mine.filter(t=>t.d===d).sort((x,y)=>(y.t||"").localeCompare(x.t||"")||y.id-x.id),[I,E,T]=aggr(l,a.id);
-  return `<div class="dh"><span>${dl(d)}</span><span class="dt"><span class="g">+${nf(I)}</span><span class="r">−${nf(E)}</span><span><small>tf</small> ${T>0?"+":""}${nf(T)}</span></span></div>`+l.map(rw).join("")}).join("")}
+  return `<div class="dh"><span>${dl(d)}</span><span class="dt"><span class="g">+${nf(I)}</span><span class="r">−${nf(E)}</span><span>${T?`<small>tf</small> ${T>0?"+":""}${nf(T)}`:"0"}</span></span></div>`+l.map(rw).join("")}).join("")}
 function accs(){
  if(ai)return adet();
  let h=`<div class="card hero"><small>Total semua akun</small><h1 style="margin-bottom:0">${rp(total())}</h1></div>`;
- S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b><small>Saldo awal ${rp(a.init)}</small></div><b>${rp(accBal(a))}</b></div>`});
+ S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b></div><b>${rp(accBal(a))}</b></div>`});
  return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`}
 function render(){
  $("#app").innerHTML=tab==="home"?home():tab==="stats"?stats():accs();
@@ -259,22 +260,22 @@ function dt(){
  if(!del){del=1;cap();form();return}
  S.tx=S.tx.filter(x=>x.id!==F.id);save();cl();render()}
 /* Form akun */
-function eacc(id){const a=S.acc.find(x=>x.id===id);G=a?{...a}:{id:0,name:"",init:0,icon:"💵",desc:""};G.rv="";G.rx="";del=0;aform()}
-function capA(){if($("#an")){G.name=$("#an").value;G.init=num($("#ab").value);G.desc=$("#ad").value;if($("#rv")){G.rv=$("#rv").value;G.rx=$("#rx").value}}}
+function eacc(id){const a=S.acc.find(x=>x.id===id);G=a?{...a,cur:accBal(a)}:{id:0,name:"",cur:0,icon:"💵",desc:""};G.c0=G.cur;G.rv="";G.rx="";del=0;aform()}
+function capA(){if($("#an")){G.name=$("#an").value;{const v=$("#ab").value;G.cur=v.trim()===""&&G.id?G.c0:snum(v)}G.desc=$("#ad").value;if($("#rv")){G.rv=$("#rv").value;G.rx=$("#rx").value}}}
 function pi(i){capA();G.icon=i;aform()}
 function rvi(e){fmi(e);$("#rvd").style.display=e.value.trim()?"block":"none"}
 function aform(){
  const can=G.id&&S.acc.length>1&&!S.tx.some(t=>t.acc===G.id||t.to===G.id);
  sheet(`<h3>${G.id?"Ubah akun":"Tambah akun"}</h3><label>Nama akun</label><input id="an" placeholder="Contoh: Cash, BCA, GoPay" value="${esc(G.name)}">
 <label>Ikon</label><div class="chips">${["💵","🏦","💳","📱","🐷"].map(i=>`<button class="chip ${G.icon===i?"on":""}" onclick="pi('${i}')">${i}</button>`).join("")}</div>
-<label>Jumlah (Rp)</label><input id="ab" inputmode="numeric" placeholder="saldo awal" oninput="fmi(this)" value="${fm(G.init||"")}">
+<label>Jumlah (Rp)</label><input id="ab" inputmode="numeric" placeholder="saldo awal" oninput="fmi(this,1)" value="${fm(G.cur||"",1)}">
 <label>Deskripsi</label><textarea id="ad" rows="2" placeholder="Opsional">${esc(G.desc||"")}</textarea>
 ${G.id?`<label>Revisi saldo</label><input id="rv" inputmode="numeric" placeholder="jumlah saldo terbaru" autocomplete="off" oninput="rvi(this)" value="${fm(G.rv||"")}"><div id="rvd" style="display:${String(G.rv||"").trim()?"block":"none"}"><label>Deskripsi revisi</label><textarea id="rx" rows="2" placeholder="Opsional">${esc(G.rx||"")}</textarea></div>`:""}
 <div class="er" id="er"></div><button class="btn" onclick="sa()">Simpan</button>${G.id?(can?`<button class="btn dng" onclick="da()">${del?"Tap lagi untuk menghapus":"Hapus akun"}</button>`:`<p class="em s">Akun ini tidak bisa dihapus karena sudah dipakai di catatan atau satu-satunya akun.</p>`):""}`)}
 function sa(){
  capA();const n=G.name.trim();
  if(!n){$("#er").textContent="Isi nama akun.";return}
- const a={id:G.id||S.nid++,name:n,icon:G.icon,init:G.init,desc:(G.desc||"").trim()},i=S.acc.findIndex(x=>x.id===a.id);
+ const o=S.acc.find(x=>x.id===G.id),a={id:G.id||S.nid++,name:n,icon:G.icon,init:o?o.init+(G.cur-G.c0):G.cur,desc:(G.desc||"").trim()},i=S.acc.findIndex(x=>x.id===a.id);
  i>=0?S.acc[i]=a:S.acc.push(a);
  const rt=G.id?String(G.rv||"").trim():"",r=rt?num(rt)-accBal(a):0;
  if(r){const w=new Date();S.tx.push({id:S.nid++,type:r>0?"inc":"exp",cat:"Revisi",acc:a.id,amt:Math.abs(r),fee:0,d:ds(w),t:hm(w),note:"Revisi",desc:(G.rx||"").trim()})}
