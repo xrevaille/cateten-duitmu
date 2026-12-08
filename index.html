@@ -88,6 +88,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--tx)}
 .mr span+span{text-align:right}
 .mr.hd{font-size:10px;color:var(--mu);cursor:default;border-bottom-color:var(--tx)}
 .mr.on{font-weight:600}
+.ttl{flex:1;text-align:center;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -120,8 +121,8 @@ function gen(){const td=ds(new Date());let ch=0;S.tx.slice().forEach(t=>{if(!t.r
 const now=new Date();
 let tab="home",M=now.getMonth(),Y=now.getFullYear(),st="exp",F=null,G=null,del=0;
 const cats=t=>{const b=CAT[t];return b.slice(0,-1).concat((S.cc[t]||[]).map((n,i)=>[n,"🏷️","var(--k"+(i%5+1)+")"]),[b[b.length-1]])};
-const FEE=["Biaya admin","🏦","var(--k6)"];
-const cat=(t,n)=>n==="Biaya admin"?FEE:cats(t).find(c=>c[0]===n)||CAT[t][CAT[t].length-1];
+const FEE=["Biaya admin","🏦","var(--k6)"],REV=["Revisi","✏️","var(--k6)"];
+const cat=(t,n)=>n==="Biaya admin"?FEE:n==="Revisi"?REV:cats(t).find(c=>c[0]===n)||CAT[t][CAT[t].length-1];
 const mtx=()=>S.tx.filter(t=>t.d.startsWith(Y+"-"+pad(M+1))).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||"").localeCompare(a.t||"")||b.id-a.id);
 const sum=(l,t)=>l.flatMap(lines).filter(x=>x[0]===t).reduce((s,x)=>s+x[2],0);
 const accBal=a=>a.init+S.tx.reduce((s,t)=>{let v=0;if(t.acc===a.id)v=(t.type==="inc"?t.amt:-t.amt)-(t.fee||0);if(t.type==="tf"&&t.to===a.id)v+=t.amt;return s+v},0);
@@ -129,11 +130,15 @@ const total=()=>S.acc.reduce((s,a)=>s+accBal(a),0);
 const dl=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"});
 function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}
 const mnav=()=>`<div class="mn"><button onclick="mv(-1)" aria-label="Bulan sebelumnya">‹</button><b>${BLN[M]} ${Y}</b><button onclick="mv(1)" aria-label="Bulan berikutnya">›</button></div>`;
-function go(t){tab=t;render()}
+const SG=/^\s*[-−–]/;
+const fm=(v,sg)=>{v=String(v);const n=v.replace(/\D/g,"").replace(/^0+/,"");return (sg&&SG.test(v)?"-":"")+n.replace(/\B(?=(\d{3})+(?!\d))/g,",")};
+const snum=v=>(SG.test(String(v))?-1:1)*num(v);
+function fmi(e,sg){const p=e.selectionStart||0,l=e.value.length;e.value=fm(e.value,sg);const q=Math.max(0,p+e.value.length-l);try{e.setSelectionRange(q,q)}catch(x){}}
+function go(t){tab=t;ai=0;render()}
 const nf=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("id-ID");
 const sn=n=>(n<0?"−":"")+rp(Math.abs(n));
 const sh=n=>{const a=Math.abs(n),r=(a>=1e9?[a/1e9,"M"]:a>=1e6?[a/1e6,"jt"]:a>=1e3?[a/1e3,"rb"]:[a,""]);return (n<0?"−":"")+(+r[0].toFixed(1)).toString().replace(".",",")+r[1]};
-let vw="day",so=0,qs="";
+let vw="day",so=0,qs="",ai=0,avw="mon";
 const tot=l=>`<span class="dt"><span class="g">+${rp(sum(l,"inc"))}</span><span class="r">−${rp(sum(l,"exp"))}</span></span>`;
 const nmA=x=>{const a=S.acc.find(y=>y.id===x);return a?esc(a.name):"-"};
 function rw(t){const tf=t.type==="tf",c=tf?["Transfer","🔁"]:cat(t.type,t.cat),inc=t.type==="inc";
@@ -181,9 +186,26 @@ function stats(){
  rows.forEach(([n,v])=>{const c=cat(st,n);h+=`<div class="lg"><span class="dot" style="background:${c[2]}"></span><span>${c[1]} ${esc(n)}</span><small>${(v/tot*100).toFixed(1)}%</small><b>${rp(v)}</b></div>`});
  return h+`</div>`}
 function sst(t){st=t;render()}
+function oa(id){ai=id;avw="mon";render()}
+function bk(){ai=0;render()}
+function sav(v){avw=v;render()}
+function aggr(l,id){let I=0,E=0,T=0;l.forEach(t=>{if(t.acc===id){if(t.type==="inc")I+=t.amt;else if(t.type==="exp")E+=t.amt;else T-=t.amt;E+=t.fee||0}if(t.type==="tf"&&t.to===id)T+=t.amt});return[I,E,T]}
+function adet(){const a=S.acc.find(x=>x.id===ai);if(!a){ai=0;return accs()}
+ const mine=S.tx.filter(t=>t.acc===a.id||t.to===a.id),f=v=>v?nf(v):"-",tv=v=>v?(v>0?"+":"")+nf(v):"-";
+ const rw2=(lb,l,on)=>{const[I,E,T]=aggr(l,a.id);return `<div class="mr ${on?"on":""}"><span>${lb}</span><span class="g">${f(I)}</span><span class="r">${f(E)}</span><span>${tv(T)}</span></div>`};
+ let h=`<div class="tp"><button class="sbtn" onclick="bk()" aria-label="Kembali">‹</button><b class="ttl">${a.icon} ${esc(a.name)}</b><button class="sbtn" onclick="eacc(${a.id})" aria-label="Ubah akun"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>`;
+ h+=`<div class="card hero"><small>Saldo akun</small><h1 style="margin-bottom:0">${sn(accBal(a))}</h1>${a.desc?`<small class="rl">${esc(a.desc)}</small>`:""}</div>`;
+ h+=`<div class="seg">${[["day","Harian"],["mon","Bulanan"],["yr","Tahunan"]].map(([k,t])=>`<button class="${avw===k?"on":""}" onclick="sav('${k}')">${t}</button>`).join("")}</div>`;
+ const hd=`<div class="mr hd"><span></span><span>Pendapatan</span><span>Pengeluaran</span><span>Transfer</span></div>`;
+ if(avw==="yr"){const ys=[...new Set(mine.map(t=>t.d.slice(0,4)).concat(String(Y)))].sort().reverse();return h+hd+ys.map(y=>rw2(y,mine.filter(t=>t.d.startsWith(y)),+y===Y)).join("")}
+ h+=mnav()+hd;
+ if(avw==="mon")return h+BLN.map((m,i)=>rw2(m,mine.filter(t=>t.d.startsWith(Y+"-"+pad(i+1))),i===M)).join("");
+ const days=[...new Set(mine.filter(t=>t.d.startsWith(Y+"-"+pad(M+1))).map(t=>t.d))].sort().reverse();
+ return h+(days.length?days.map(d=>rw2(+d.slice(8)+" "+BLN[+d.slice(5,7)-1].slice(0,3),mine.filter(t=>t.d===d))).join(""):`<p class="em">Belum ada aktivitas akun ini di bulan ini.</p>`)}
 function accs(){
+ if(ai)return adet();
  let h=`<div class="card hero"><small>Total semua akun</small><h1 style="margin-bottom:0">${rp(total())}</h1></div>`;
- S.acc.forEach(a=>{h+=`<div class="it" onclick="eacc(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b><small>Saldo awal ${rp(a.init)}</small></div><b>${rp(accBal(a))}</b></div>`});
+ S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b><small>Saldo awal ${rp(a.init)}</small></div><b>${rp(accBal(a))}</b></div>`});
  return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`}
 function render(){
  $("#app").innerHTML=tab==="home"?home():tab==="stats"?stats():accs();
@@ -215,10 +237,10 @@ function form(){
  const cu=F.cr||(R&&R.n>1),pre=[[0,"","Tidak ada"],[1,"d","Sehari sekali"],[1,"w","Seminggu sekali"],[1,"m","Sebulan sekali"]];
  const rp2=F.sr?`<div class="chips sub">${pre.map(([n,u,l])=>ch(n?R&&R.n===n&&R.u===u:!R,`pr(${n},'${u}')`,l)).join("")}${ch(cu,"pcr()","+")}</div>`+(cu?`<div class="dr sub"><span>Setiap</span><input id="rn" inputmode="numeric" value="${R&&R.n>1?R.n:2}"><select id="ru">${[["d","hari"],["w","minggu"],["m","bulan"]].map(([v,l])=>`<option value="${v}" ${R&&R.u===v?"selected":""}>${l}</option>`).join("")}</select>${ch(0,"crp()","Terapkan")}</div>`:""):"";
  sheet(`<h3>${F.id?"Ubah catatan":"Tambah catatan"}</h3><div class="seg">${[["exp","Pengeluaran"],["inc","Pemasukan"],["tf","Transfer"]].map(([k,l])=>`<button class="${F.type===k?"on":""}" onclick="pt('${k}')">${l}</button>`).join("")}</div>
-<label>Jumlah (Rp)</label><div class="dr"><input id="fa" inputmode="numeric" placeholder="0" value="${esc(F.amt)}">${ch(F.sf,"tfee()","Fees")}</div>${F.sf?`<label>Biaya admin (Rp), opsional</label><input id="ff" inputmode="numeric" placeholder="0" value="${esc(F.fee||"")}">`:""}
+<label>Jumlah (Rp)</label><div class="dr"><input id="fa" inputmode="numeric" placeholder="0" oninput="fmi(this)" value="${fm(F.amt)}">${ch(F.sf,"tfee()","Fees")}</div>${F.sf?`<label>Biaya admin (Rp), opsional</label><input id="ff" inputmode="numeric" placeholder="0" oninput="fmi(this)" value="${fm(F.fee||"")}">`:""}
 ${tf?`<label>Dari</label><select id="fs">${o(F.acc)}</select><label>Ke</label><select id="fto">${o(F.to)}</select>`:`<label>Kategori</label><div class="chips">${cs}</div>${F.nc?`<div class="dr sub"><input id="fc" maxlength="20" placeholder="Nama kategori baru">${ch(0,"sc()","Simpan")}</div>`:""}<label>Akun</label><select id="fs">${o(F.acc)}</select>`}
 <label>Tanggal dan jam</label><div class="dr"><input id="fd" type="date" value="${F.d}"><input id="ft" type="time" value="${F.t||""}">${ch(R||F.sr,"trep()","Rep")}</div>${R?`<small>${rl(R)}</small>`:""}${rp2}
-<label>Catatan</label><input id="fn" placeholder="Opsional" autocomplete="off" oninput="ssg(this.value)" value="${esc(F.note)}"><div class="chips sub" id="sg">${sgh(F.note)}</div>
+<label>Catatan</label><input id="fn" placeholder="untuk pencarian" autocomplete="off" oninput="ssg(this.value)" value="${esc(F.note)}"><div class="chips sub" id="sg">${sgh(F.note)}</div>
 <label>Deskripsi</label><textarea id="fx" rows="3" placeholder="Detail pemakaian uang">${esc(F.desc||"")}</textarea>
 <div class="er" id="er"></div><button class="btn" onclick="sv()">Simpan</button>${F.id?`<button class="btn dng" onclick="dt()">${del?"Tap lagi untuk menghapus":"Hapus catatan"}</button>`:""}`)}
 function sv(){
@@ -235,23 +257,30 @@ function dt(){
  if(!del){del=1;cap();form();return}
  S.tx=S.tx.filter(x=>x.id!==F.id);save();cl();render()}
 /* Form akun */
-function eacc(id){const a=S.acc.find(x=>x.id===id);G=a?{...a}:{id:0,name:"",init:0,icon:"💵"};del=0;aform()}
-function capA(){if($("#an")){G.name=$("#an").value;G.init=num($("#ab").value)}}
+function eacc(id){const a=S.acc.find(x=>x.id===id);G=a?{...a}:{id:0,name:"",init:0,icon:"💵",desc:""};G.rv="";G.rx="";del=0;aform()}
+function capA(){if($("#an")){G.name=$("#an").value;G.init=num($("#ab").value);G.desc=$("#ad").value;if($("#rv")){G.rv=$("#rv").value;G.rx=$("#rx").value}}}
 function pi(i){capA();G.icon=i;aform()}
+function rvi(e){fmi(e,1);$("#rvd").style.display=snum(e.value)?"block":"none"}
+function flip(){const e=$("#rv"),v=e.value.trim();e.value=v.startsWith("-")?v.slice(1):"-"+v;rvi(e);e.focus()}
 function aform(){
  const can=G.id&&S.acc.length>1&&!S.tx.some(t=>t.acc===G.id||t.to===G.id);
  sheet(`<h3>${G.id?"Ubah akun":"Tambah akun"}</h3><label>Nama akun</label><input id="an" placeholder="Contoh: Cash, BCA, GoPay" value="${esc(G.name)}">
-<label>Saldo awal (Rp)</label><input id="ab" inputmode="numeric" placeholder="0" value="${G.init||""}">
 <label>Ikon</label><div class="chips">${["💵","🏦","💳","📱","🐷"].map(i=>`<button class="chip ${G.icon===i?"on":""}" onclick="pi('${i}')">${i}</button>`).join("")}</div>
+<label>Jumlah (Rp)</label><input id="ab" inputmode="numeric" placeholder="saldo awal" oninput="fmi(this)" value="${fm(G.init||"")}">
+<label>Deskripsi</label><textarea id="ad" rows="2" placeholder="Opsional">${esc(G.desc||"")}</textarea>
+${G.id?`<label>Revisi</label><div class="dr"><input id="rv" placeholder="revisi saldo" autocomplete="off" oninput="rvi(this)" value="${esc(G.rv||"")}"><button class="chip" onclick="flip()" aria-label="Ganti tanda plus atau minus">+/−</button></div><small class="rl">Angka positif menambah saldo, negatif (−) mengurangi.</small><div id="rvd" style="display:${snum(G.rv)?"block":"none"}"><label>Deskripsi revisi</label><textarea id="rx" rows="2" placeholder="Opsional">${esc(G.rx||"")}</textarea></div>`:""}
 <div class="er" id="er"></div><button class="btn" onclick="sa()">Simpan</button>${G.id?(can?`<button class="btn dng" onclick="da()">${del?"Tap lagi untuk menghapus":"Hapus akun"}</button>`:`<p class="em s">Akun ini tidak bisa dihapus karena sudah dipakai di catatan atau satu-satunya akun.</p>`):""}`)}
 function sa(){
  capA();const n=G.name.trim();
  if(!n){$("#er").textContent="Isi nama akun.";return}
- const a={id:G.id||S.nid++,name:n,icon:G.icon,init:G.init},i=S.acc.findIndex(x=>x.id===a.id);
- i>=0?S.acc[i]=a:S.acc.push(a);save();cl();render()}
+ const a={id:G.id||S.nid++,name:n,icon:G.icon,init:G.init,desc:(G.desc||"").trim()},i=S.acc.findIndex(x=>x.id===a.id);
+ i>=0?S.acc[i]=a:S.acc.push(a);
+ const r=G.id?snum(G.rv):0;
+ if(r){const w=new Date();S.tx.push({id:S.nid++,type:r>0?"inc":"exp",cat:"Revisi",acc:a.id,amt:Math.abs(r),fee:0,d:ds(w),t:hm(w),note:"Revisi",desc:(G.rx||"").trim()})}
+ save();cl();render()}
 function da(){
  if(!del){del=1;capA();aform();return}
- S.acc=S.acc.filter(x=>x.id!==G.id);save();cl();render()}
+ S.acc=S.acc.filter(x=>x.id!==G.id);ai=0;save();cl();render()}
 gen();render();
 </script>
 </body>
