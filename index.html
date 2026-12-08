@@ -54,8 +54,8 @@ nav button.on{color:var(--tx);font-weight:600;box-shadow:inset 0 2px 0 var(--tx)
 .pn{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;max-height:92%;overflow:auto;background:var(--card);border-top:2px solid var(--tx);padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .pn h3{margin:0 0 12px;font-weight:600}
 label{display:block;font-size:12px;color:var(--mu);margin:12px 0 6px}
-input,select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);padding:12px}
-input:focus,select:focus{border-color:var(--tx)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);padding:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--tx)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--bd);background:var(--card);padding:8px 12px;font-size:13px;display:flex;gap:6px;align-items:center;filter:grayscale(1)}
 .chip.on{border-color:var(--pri);background:var(--pri);color:var(--onp)}
@@ -64,6 +64,7 @@ input:focus,select:focus{border-color:var(--tx)}
 .btn.dng{background:none;color:var(--r);margin-top:6px}
 .er{color:var(--r);font-size:13px;margin-top:8px;min-height:0}
 .em.s{margin:12px 0 0;font-size:12px}
+.dr{display:flex;gap:8px;align-items:stretch}.dr input,.dr select{width:auto;flex:1;min-width:0}.dr span{align-self:center;font-size:13px}.dr .chip{flex:none}#fd{flex:1.5}.sub{margin-top:8px}textarea{resize:none;display:block}
 </style>
 </head>
 <body>
@@ -80,6 +81,7 @@ const CAT={exp:[["Makanan","🍜","var(--k0)"],["Transport","🚗","var(--k1)"],
 const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 let S={acc:[{id:1,name:"Cash",icon:"💵",init:0},{id:2,name:"Bank",icon:"🏦",init:0}],tx:[],nid:3};
 try{const r=localStorage.getItem("keu1");if(r)S=JSON.parse(r)}catch(e){}
+S.cc=S.cc||{exp:[],inc:[]};
 const save=()=>{try{localStorage.setItem("keu1",JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
@@ -87,12 +89,19 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const pad=n=>String(n).padStart(2,"0");
 const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const num=v=>+(String(v).replace(/\D/g,"")||0);
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+function addStep(d,r,k){const x=new Date(d+"T00:00"),dd=x.getDate();if(r.u==="m"){x.setDate(1);x.setMonth(x.getMonth()+r.n*k);x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}else x.setDate(dd+(r.u==="w"?7:1)*r.n*k);return ds(x)}
+const rl=r=>!r?"":r.n===1?{d:"Sehari sekali",w:"Seminggu sekali",m:"Sebulan sekali"}[r.u]:"Setiap "+r.n+" "+{d:"hari",w:"minggu",m:"bulan"}[r.u];
+const lines=t=>{const f=t.fee||0;return t.type==="exp"?[["exp",t.cat,t.amt+f]]:(t.type==="inc"?[["inc",t.cat,t.amt]]:[]).concat(f?[["exp","Biaya admin",f]]:[])};
+function gen(){const td=ds(new Date());let ch=0;S.tx.slice().forEach(t=>{if(!t.rep)return;while(addStep(t.d,t.rep,t.rep.k+1)<=td){t.rep.k++;S.tx.push({...t,id:S.nid++,d:addStep(t.d,t.rep,t.rep.k),rep:null});ch=1}});if(ch)save()}
 const now=new Date();
 let tab="home",M=now.getMonth(),Y=now.getFullYear(),st="exp",F=null,G=null,del=0;
-const cat=(t,n)=>CAT[t].find(c=>c[0]===n)||CAT[t][CAT[t].length-1];
-const mtx=()=>S.tx.filter(t=>t.d.startsWith(Y+"-"+pad(M+1))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
-const sum=(l,t)=>l.filter(x=>x.type===t).reduce((s,x)=>s+x.amt,0);
-const accBal=a=>a.init+S.tx.filter(t=>t.acc===a.id).reduce((s,t)=>s+(t.type==="inc"?t.amt:-t.amt),0);
+const cats=t=>{const b=CAT[t];return b.slice(0,-1).concat((S.cc[t]||[]).map((n,i)=>[n,"🏷️","var(--k"+(i%5+1)+")"]),[b[b.length-1]])};
+const FEE=["Biaya admin","🏦","var(--k6)"];
+const cat=(t,n)=>n==="Biaya admin"?FEE:cats(t).find(c=>c[0]===n)||CAT[t][CAT[t].length-1];
+const mtx=()=>S.tx.filter(t=>t.d.startsWith(Y+"-"+pad(M+1))).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||"").localeCompare(a.t||"")||b.id-a.id);
+const sum=(l,t)=>l.flatMap(lines).filter(x=>x[0]===t).reduce((s,x)=>s+x[2],0);
+const accBal=a=>a.init+S.tx.reduce((s,t)=>{let v=0;if(t.acc===a.id)v=(t.type==="inc"?t.amt:-t.amt)-(t.fee||0);if(t.type==="tf"&&t.to===a.id)v+=t.amt;return s+v},0);
 const total=()=>S.acc.reduce((s,a)=>s+accBal(a),0);
 const dl=d=>new Date(d+"T00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"});
 function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}
@@ -105,19 +114,19 @@ function home(){
  let last="";
  l.forEach(t=>{
   if(t.d!==last){last=t.d;h+=`<div class="dh">${dl(t.d)}</div>`}
-  const c=cat(t.type,t.cat),a=S.acc.find(x=>x.id===t.acc),inc=t.type==="inc";
-  h+=`<div class="it" onclick="edit(${t.id})"><span class="ic">${c[1]}</span><div class="mid"><b>${esc(t.note||c[0])}</b><small>${c[0]}, ${a?esc(a.name):"-"}</small></div><b class="${inc?"g":"r"}">${inc?"+":"−"}${rp(t.amt)}</b></div>`});
+  const tf=t.type==="tf",c=tf?["Transfer","🔁"]:cat(t.type,t.cat),nm=x=>{const a=S.acc.find(y=>y.id===x);return a?esc(a.name):"-"},inc=t.type==="inc";
+  h+=`<div class="it" onclick="edit(${t.id})"><span class="ic">${c[1]}</span><div class="mid"><b>${esc(t.note||c[0])}</b><small>${esc(c[0])}, ${tf?nm(t.acc)+" → "+nm(t.to):nm(t.acc)}${t.t?", "+t.t:""}${t.fee?", biaya admin "+rp(t.fee):""}${t.rep?" ↻":""}</small></div><b class="${tf?"":inc?"g":"r"}">${tf?"":inc?"+":"−"}${rp(t.amt)}</b></div>`});
  return h}
 function stats(){
- const l=mtx().filter(t=>t.type===st),tot=l.reduce((s,t)=>s+t.amt,0);
+ const L=mtx().flatMap(lines).filter(x=>x[0]===st),tot=L.reduce((s,x)=>s+x[2],0);
  let h=mnav()+`<div class="seg"><button class="${st==="exp"?"on":""}" onclick="sst('exp')">Pengeluaran</button><button class="${st==="inc"?"on":""}" onclick="sst('inc')">Pemasukan</button></div>`;
  if(!tot)return h+`<p class="em">Belum ada data bulan ini untuk ditampilkan.</p>`;
- const by={};l.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
+ const by={};L.forEach(x=>by[x[1]]=(by[x[1]]||0)+x[2]);
  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  let off=0,seg="";
  rows.forEach(([n,v])=>{const p=v/tot*100;seg+=`<circle cx="21" cy="21" r="15.9155" fill="none" style="stroke:${cat(st,n)[2]}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-off}"/>`;off+=p});
  h+=`<div class="card ch"><svg viewBox="0 0 42 42" width="230" height="230" role="img" aria-label="Komposisi kategori"><g transform="rotate(-90 21 21)">${seg}</g><text x="21" y="20" text-anchor="middle" font-size="2.6" opacity=".6">Total</text><text x="21" y="24.5" text-anchor="middle" font-size="3" font-weight="600">${rp(tot)}</text></svg></div><div class="card">`;
- rows.forEach(([n,v])=>{const c=cat(st,n);h+=`<div class="lg"><span class="dot" style="background:${c[2]}"></span><span>${c[1]} ${n}</span><small>${(v/tot*100).toFixed(1)}%</small><b>${rp(v)}</b></div>`});
+ rows.forEach(([n,v])=>{const c=cat(st,n);h+=`<div class="lg"><span class="dot" style="background:${c[2]}"></span><span>${c[1]} ${esc(n)}</span><small>${(v/tot*100).toFixed(1)}%</small><b>${rp(v)}</b></div>`});
  return h+`</div>`}
 function sst(t){st=t;render()}
 function accs(){
@@ -131,24 +140,39 @@ function render(){
 function sheet(h){const s=$("#sh");s.innerHTML=`<div class="bk" onclick="cl()"></div><div class="pn">${h}</div>`;s.style.display="block"}
 function cl(){$("#sh").style.display="none";F=G=null;del=0}
 /* Form catatan */
-function add(){F={id:0,type:"exp",cat:"Makanan",acc:S.acc[0].id,amt:"",d:ds(new Date()),note:""};form()}
-function edit(id){F={...S.tx.find(x=>x.id===id)};del=0;form()}
-function cap(){if($("#fa")){F.amt=$("#fa").value;F.note=$("#fn").value;F.d=$("#fd").value;F.acc=+$("#fs").value}}
-function pt(t){cap();F.type=t;F.cat=CAT[t][0][0];form()}
+function add(){F={id:0,type:"exp",cat:"Makanan",acc:S.acc[0].id,amt:"",d:ds(new Date()),t:hm(new Date()),note:"",desc:"",fee:"",rep:null};form()}
+function edit(id){F={...S.tx.find(x=>x.id===id)};F.sf=!!F.fee;F.rep=F.rep?{n:F.rep.n,u:F.rep.u}:null;del=0;form()}
+function cap(){if($("#fa")){F.amt=$("#fa").value;F.note=$("#fn").value;F.desc=$("#fx").value;F.d=$("#fd").value;F.t=$("#ft").value;F.acc=+$("#fs").value;if($("#ff"))F.fee=$("#ff").value;if($("#fto"))F.to=+$("#fto").value}}
+function pt(t){cap();F.type=t;F.cat=t==="tf"?"":cats(t)[0][0];F.nc=0;if(t==="tf"&&(!F.to||F.to===F.acc))F.to=(S.acc.find(a=>a.id!==F.acc)||{}).id;form()}
 function pc(n){cap();F.cat=n;form()}
+function nc(){cap();F.nc=1;form();$("#fc").focus()}
+function sc(){cap();const n=$("#fc").value.trim();if(n){const o=cats(F.type).find(c=>c[0].toLowerCase()===n.toLowerCase());if(o)F.cat=o[0];else{S.cc[F.type].push(n);F.cat=n;save()}}F.nc=0;form()}
+function tfee(){cap();F.sf=!F.sf;if(!F.sf)F.fee="";form()}
+function trep(){cap();F.sr=!F.sr;form()}
+function pr(n,u){cap();F.rep=n?{n,u}:null;F.cr=0;form()}
+function pcr(){cap();F.cr=1;form()}
+function crp(){cap();F.rep={n:Math.max(1,num($("#rn").value)),u:$("#ru").value};form()}
 function form(){
- const cs=CAT[F.type].map(c=>`<button class="chip ${F.cat===c[0]?"on":""}" onclick="pc('${c[0]}')">${c[1]} ${c[0]}</button>`).join("");
- sheet(`<h3>${F.id?"Ubah catatan":"Tambah catatan"}</h3><div class="seg"><button class="${F.type==="exp"?"on":""}" onclick="pt('exp')">Pengeluaran</button><button class="${F.type==="inc"?"on":""}" onclick="pt('inc')">Pemasukan</button></div>
-<label>Jumlah (Rp)</label><input id="fa" inputmode="numeric" placeholder="0" value="${esc(F.amt)}">
-<label>Kategori</label><div class="chips">${cs}</div>
-<label>Akun</label><select id="fs">${S.acc.map(a=>`<option value="${a.id}" ${a.id===F.acc?"selected":""}>${a.icon} ${esc(a.name)}</option>`).join("")}</select>
-<label>Tanggal</label><input id="fd" type="date" value="${F.d}">
+ const tf=F.type==="tf",R=F.rep,o=v=>S.acc.map(a=>`<option value="${a.id}" ${a.id===v?"selected":""}>${a.icon} ${esc(a.name)}</option>`).join("");
+ const ch=(on,js,l,x="")=>`<button class="chip ${on?"on":""}" ${x} onclick="${js}">${l}</button>`;
+ const cs=tf?"":cats(F.type).map(c=>ch(F.cat===c[0],"pc(this.dataset.n)",c[1]+" "+esc(c[0]),`data-n="${esc(c[0])}"`)).join("")+ch(F.nc,"nc()","+","aria-label='Tambah kategori'");
+ const cu=F.cr||(R&&R.n>1),pre=[[0,"","Tidak ada"],[1,"d","Sehari sekali"],[1,"w","Seminggu sekali"],[1,"m","Sebulan sekali"]];
+ const rp2=F.sr?`<div class="chips sub">${pre.map(([n,u,l])=>ch(n?R&&R.n===n&&R.u===u:!R,`pr(${n},'${u}')`,l)).join("")}${ch(cu,"pcr()","+")}</div>`+(cu?`<div class="dr sub"><span>Setiap</span><input id="rn" inputmode="numeric" value="${R&&R.n>1?R.n:2}"><select id="ru">${[["d","hari"],["w","minggu"],["m","bulan"]].map(([v,l])=>`<option value="${v}" ${R&&R.u===v?"selected":""}>${l}</option>`).join("")}</select>${ch(0,"crp()","Terapkan")}</div>`:""):"";
+ sheet(`<h3>${F.id?"Ubah catatan":"Tambah catatan"}</h3><div class="seg">${[["exp","Pengeluaran"],["inc","Pemasukan"],["tf","Transfer"]].map(([k,l])=>`<button class="${F.type===k?"on":""}" onclick="pt('${k}')">${l}</button>`).join("")}</div>
+<label>Jumlah (Rp)</label><div class="dr"><input id="fa" inputmode="numeric" placeholder="0" value="${esc(F.amt)}">${ch(F.sf,"tfee()","Fees")}</div>${F.sf?`<label>Biaya admin (Rp), opsional</label><input id="ff" inputmode="numeric" placeholder="0" value="${esc(F.fee||"")}">`:""}
+${tf?`<label>Dari</label><select id="fs">${o(F.acc)}</select><label>Ke</label><select id="fto">${o(F.to)}</select>`:`<label>Kategori</label><div class="chips">${cs}</div>${F.nc?`<div class="dr sub"><input id="fc" maxlength="20" placeholder="Nama kategori baru">${ch(0,"sc()","Simpan")}</div>`:""}<label>Akun</label><select id="fs">${o(F.acc)}</select>`}
+<label>Tanggal dan jam</label><div class="dr"><input id="fd" type="date" value="${F.d}"><input id="ft" type="time" value="${F.t||""}">${ch(R||F.sr,"trep()","Rep")}</div>${R?`<small>${rl(R)}</small>`:""}${rp2}
 <label>Catatan</label><input id="fn" placeholder="Opsional" value="${esc(F.note)}">
+<label>Deskripsi</label><textarea id="fx" rows="3" placeholder="Detail pemakaian uang">${esc(F.desc||"")}</textarea>
 <div class="er" id="er"></div><button class="btn" onclick="sv()">Simpan</button>${F.id?`<button class="btn dng" onclick="dt()">${del?"Tap lagi untuk menghapus":"Hapus catatan"}</button>`:""}`)}
 function sv(){
- cap();const amt=num(F.amt);
+ cap();const amt=num(F.amt),tf=F.type==="tf";
  if(!amt){$("#er").textContent="Isi jumlah lebih dari 0.";return}
- const t={id:F.id||S.nid++,type:F.type,cat:F.cat,acc:F.acc,amt,d:F.d||ds(new Date()),note:F.note.trim()};
+ if(tf&&(!F.to||F.to===F.acc)){$("#er").textContent="Pilih akun asal dan tujuan yang berbeda.";return}
+ const d=F.d||ds(new Date());let rep=F.rep?{n:F.rep.n,u:F.rep.u,k:0}:null;
+ if(rep){const td=ds(new Date());while(addStep(d,rep,rep.k+1)<=td)rep.k++}
+ const t={id:F.id||S.nid++,type:F.type,cat:tf?"":F.cat,acc:F.acc,amt,fee:num(F.fee),d,t:F.t||"",note:F.note.trim(),desc:(F.desc||"").trim()};
+ if(tf)t.to=F.to;if(rep)t.rep=rep;
  const i=S.tx.findIndex(x=>x.id===t.id);i>=0?S.tx[i]=t:S.tx.push(t);
  save();cl();render()}
 function dt(){
@@ -159,7 +183,7 @@ function eacc(id){const a=S.acc.find(x=>x.id===id);G=a?{...a}:{id:0,name:"",init
 function capA(){if($("#an")){G.name=$("#an").value;G.init=num($("#ab").value)}}
 function pi(i){capA();G.icon=i;aform()}
 function aform(){
- const can=G.id&&S.acc.length>1&&!S.tx.some(t=>t.acc===G.id);
+ const can=G.id&&S.acc.length>1&&!S.tx.some(t=>t.acc===G.id||t.to===G.id);
  sheet(`<h3>${G.id?"Ubah akun":"Tambah akun"}</h3><label>Nama akun</label><input id="an" placeholder="Contoh: Cash, BCA, GoPay" value="${esc(G.name)}">
 <label>Saldo awal (Rp)</label><input id="ab" inputmode="numeric" placeholder="0" value="${G.init||""}">
 <label>Ikon</label><div class="chips">${["💵","🏦","💳","📱","🐷"].map(i=>`<button class="chip ${G.icon===i?"on":""}" onclick="pi('${i}')">${i}</button>`).join("")}</div>
@@ -172,7 +196,7 @@ function sa(){
 function da(){
  if(!del){del=1;capA();aform();return}
  S.acc=S.acc.filter(x=>x.id!==G.id);save();cl();render()}
-render();
+gen();render();
 </script>
 </body>
 </html>
