@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#e6e3df" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b2220" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cateten">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catatan Keuangan</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -233,7 +239,7 @@ let IM=null;
 const fin=Number.isFinite,okd=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v);
 const fdt=iso=>{const d=new Date(iso);return isNaN(d)?"-":d.getDate()+" "+BLN[d.getMonth()].slice(0,3)+" "+d.getFullYear()+", "+pad(d.getHours())+"."+pad(d.getMinutes())};
 const bm=(m,e)=>{const x=$("#bm");if(x){x.textContent=m;x.style.color=e?"var(--r)":"var(--g)"}};
-const bkh=()=>`<div class="card" style="margin-top:20px"><b>Cadangan data</b><small class="rl">Simpan semua catatan ke file supaya aman kalau data browser terhapus.</small><small class="rl" id="bl">${S.lb?"Cadangan terakhir: "+fdt(S.lb):"Belum pernah dicadangkan."}</small><div class="dr" style="margin-top:12px"><button class="btn" style="margin:0" onclick="ex()">Ekspor data</button><button class="btn out" style="margin:0" onclick="$('#imp').click()">Impor data</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="im(this)"><small class="rl" id="bm" role="status"></small></div>`;
+const bkh=()=>`<div class="card" style="margin-top:14px"><b>Cadangan data</b><small class="rl">Simpan semua catatan ke file supaya aman kalau data browser terhapus.</small><small class="rl" id="bl">${S.lb?"Cadangan terakhir: "+fdt(S.lb):"Belum pernah dicadangkan."}</small><div class="dr" style="margin-top:12px"><button class="btn" style="margin:0" onclick="ex()">Ekspor data</button><button class="btn out" style="margin:0" onclick="$('#imp').click()">Impor data</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="im(this)"><small class="rl" id="bm" role="status"></small></div>`;
 function bd(at){S.lb=at;save();const l=$("#bl");if(l)l.textContent="Cadangan terakhir: "+fdt(at);bm("File cadangan dibuat ("+S.tx.length+" catatan, "+S.acc.length+" akun).")}
 async function ex(){
  const at=new Date().toISOString(),j=JSON.stringify({app:"cateten",v:1,at,data:{...S,lb:at}},null,1),n="cateten-cadangan-"+ds(new Date())+".json";
@@ -268,11 +274,19 @@ function im(e){const f=e.files&&e.files[0];e.value="";if(!f)return;
   IM=o;sheet(`<h3>Impor cadangan</h3><p style="margin:0 0 8px">File ini berisi <b>${o.tx.length} catatan</b> dan <b>${o.acc.length} akun</b>${o.lb?" (dibuat "+fdt(o.lb)+")":""}.</p><p style="margin:0 0 8px;color:var(--mu)">Saat ini di perangkat: ${S.tx.length} catatan dan ${S.acc.length} akun. Impor akan <b>mengganti semua data</b> yang ada sekarang.</p><button class="btn" onclick="ci()">Ganti dengan data dari file</button><button class="btn out" onclick="ex()">Cadangkan data sekarang dulu</button><button class="btn out" onclick="IM=null;cl()">Batal</button>`)};
  r.readAsText(f)}
 function ci(){if(!IM)return;S=IM;IM=null;ai=0;vw="day";so=0;qs="";save();cl();gen();render()}
+/* Pasang aplikasi */
+let dp=null;
+const standalone=()=>(typeof matchMedia==="function"&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const isIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(tab==="accs"&&!ai)render()});
+addEventListener("appinstalled",()=>{dp=null;render()});
+async function inst(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;render()}
+const inh=()=>standalone()?"":`<div class="card" style="margin-top:20px"><b>Pasang di layar utama</b>${dp?`<small class="rl">Dibuka seperti aplikasi biasa, layar penuh, dan bisa dipakai tanpa internet.</small><button class="btn" style="margin-top:12px" onclick="inst()">Pasang aplikasi</button>`:isIos()?`<small class="rl">Buka lewat Safari, ketuk tombol Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</small><small class="rl">Data di aplikasi terpisah dari Safari. Ekspor data di Safari dulu, lalu impor di aplikasi.</small>`:`<small class="rl">Buka menu ⋮ di browser, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</small>`}</div>`;
 function accs(){
  if(ai)return adet();
- let h=`<div class="card hero"><small>Total semua akun</small><h1 style="margin-bottom:0">${rp(total())}</h1></div>`;
- S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b></div><b>${rp(accBal(a))}</b></div>`});
- return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`+bkh()}
+ let h=`<div class="card hero"><small>Total semua akun</small><h1 style="margin-bottom:0">${sn(total())}</h1></div>`;
+ S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b></div><b>${sn(accBal(a))}</b></div>`});
+ return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`+inh()+bkh()}
 function render(){
  $("#app").innerHTML=tab==="home"?home():tab==="stats"?stats():accs();
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
@@ -348,6 +362,7 @@ function da(){
  if(!del){del=1;capA();aform();return}
  S.acc=S.acc.filter(x=>x.id!==G.id);ai=0;save();cl();render()}
 gen();render();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
