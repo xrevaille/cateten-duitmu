@@ -290,7 +290,15 @@ async function inst(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e)
 const inh=()=>standalone()?"":`<div class="card"><b>Pasang di layar utama</b>${dp?`<small class="rl">Dibuka seperti aplikasi biasa, layar penuh, dan bisa dipakai tanpa internet.</small><button class="btn" style="margin-top:12px" onclick="inst()">Pasang aplikasi</button>`:isIos()?`<small class="rl">Buka lewat Safari, ketuk tombol Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</small><small class="rl">Data di aplikasi terpisah dari Safari. Ekspor data di Safari dulu, lalu impor di aplikasi.</small>`:`<small class="rl">Buka menu ⋮ di browser, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</small>`}</div>`;
 /* Setelan */
 const rsh=()=>`<div class="card"><b>Reset data</b><small class="rl">Hapus semua catatan dan akun, lalu mulai dari awal. Tidak bisa dibatalkan, jadi cadangkan dulu.</small><button class="btn out dg" style="margin-top:12px" onclick="rs1()">Reset semua data</button><small class="rl" id="rm" role="status"></small></div>`;
-function setl(){return `<div class="pg">Setelan</div>`+bkh()+inh()+rsh()}
+/* Versi aplikasi */
+const VER="2026.12.10";
+const upc=()=>`<div class="card"><b>Versi aplikasi</b><small class="rl">Versi ${VER}. Kalau tampilan belum berubah setelah file di GitHub diperbarui, tekan tombol di bawah. Catatanmu tidak terhapus.</small><button class="btn out" style="margin-top:12px" onclick="upd()">Perbarui aplikasi</button><small class="rl" id="um" role="status"></small></div>`;
+async function upd(){const m=$("#um");if(m)m.textContent="Memuat versi terbaru…";
+ try{await fetch(location.pathname,{cache:"reload"})}catch(e){if(m){m.textContent="Tidak bisa memeriksa. Pastikan internet aktif.";m.style.color="var(--r)"}return}
+ try{if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+ if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
+ location.replace(location.pathname+"?u="+Date.now())}
+function setl(){return `<div class="pg">Setelan</div>`+bkh()+inh()+upc()+rsh()}
 function rs1(){sheet(`<h3>Reset semua data?</h3><p style="margin:0 0 8px">Semua <b>${S.tx.length} catatan</b> dan <b>${S.acc.length} akun</b> di perangkat ini akan dihapus, lalu aplikasi kembali seperti baru.</p><p style="margin:0 0 8px;color:var(--mu)">Tindakan ini tidak bisa dibatalkan. Sebaiknya ekspor data dulu supaya bisa dipulihkan lewat Impor data.</p><button class="btn" onclick="ex()">Cadangkan data dulu</button><button class="btn out dg" onclick="rs2()">Lanjutkan reset</button><button class="btn out" onclick="cl()">Batal</button><small class="rl bmsg" role="status"></small>`)}
 function rs2(){sheet(`<h3>Konfirmasi terakhir</h3><p style="margin:0 0 4px">Ketik <b>RESET</b> di kolom di bawah untuk menghapus semua data secara permanen.</p><input id="rsw" placeholder="Ketik RESET" autocomplete="off" autocapitalize="characters" oninput="rsc(this)"><button class="btn dgp" id="rsb" disabled onclick="rs3()">Hapus semua data</button><button class="btn out" onclick="cl()">Batal</button>`)}
 function rsc(e){$("#rsb").disabled=e.value.trim().toUpperCase()!=="RESET"}
@@ -378,7 +386,11 @@ function da(){
  if(!del){del=1;capA();aform();return}
  S.acc=S.acc.filter(x=>x.id!==G.id);ai=0;save();cl();render()}
 gen();render();
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator){
+ let had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had){had=true;return}if($("#sh").style.display==="block")return;location.reload()});
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
+}
 </script>
 </body>
 </html>
