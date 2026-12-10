@@ -119,6 +119,11 @@ textarea{resize:none;display:block}
 #app>*{animation:up .3s ease backwards}
 #app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}#app>*:nth-child(n+5){animation-delay:.14s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pg{margin:6px 4px 16px;font-size:22px;font-weight:700}
+.btn.dg{color:var(--r)}
+.btn.dgp{background:var(--r);color:var(--onp)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn:disabled:active{transform:none}
 </style>
 </head>
 <body>
@@ -128,6 +133,7 @@ textarea{resize:none;display:block}
 <button data-t="home" onclick="go('home')"><span>📒</span>Catatan</button>
 <button data-t="stats" onclick="go('stats')"><span>📊</span>Statistik</button>
 <button data-t="accs" onclick="go('accs')"><span>🏦</span>Akun</button>
+<button data-t="set" onclick="go('set')"><span>⚙️</span>Setelan</button>
 </div></nav>
 <div id="sh"></div>
 <script>
@@ -238,8 +244,8 @@ function adet(){const a=S.acc.find(x=>x.id===ai);if(!a){ai=0;return accs()}
 let IM=null;
 const fin=Number.isFinite,okd=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v);
 const fdt=iso=>{const d=new Date(iso);return isNaN(d)?"-":d.getDate()+" "+BLN[d.getMonth()].slice(0,3)+" "+d.getFullYear()+", "+pad(d.getHours())+"."+pad(d.getMinutes())};
-const bm=(m,e)=>{const x=$("#bm");if(x){x.textContent=m;x.style.color=e?"var(--r)":"var(--g)"}};
-const bkh=()=>`<div class="card" style="margin-top:14px"><b>Cadangan data</b><small class="rl">Simpan semua catatan ke file supaya aman kalau data browser terhapus.</small><small class="rl" id="bl">${S.lb?"Cadangan terakhir: "+fdt(S.lb):"Belum pernah dicadangkan."}</small><div class="dr" style="margin-top:12px"><button class="btn" style="margin:0" onclick="ex()">Ekspor data</button><button class="btn out" style="margin:0" onclick="$('#imp').click()">Impor data</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="im(this)"><small class="rl" id="bm" role="status"></small></div>`;
+const bm=(m,e)=>document.querySelectorAll(".bmsg").forEach(x=>{x.textContent=m;x.style.color=e?"var(--r)":"var(--g)"});
+const bkh=()=>`<div class="card"><b>Cadangan data</b><small class="rl">Simpan semua catatan ke file supaya aman kalau data browser terhapus.</small><small class="rl" id="bl">${S.lb?"Cadangan terakhir: "+fdt(S.lb):"Belum pernah dicadangkan."}</small><div class="dr" style="margin-top:12px"><button class="btn" style="margin:0" onclick="ex()">Ekspor data</button><button class="btn out" style="margin:0" onclick="$('#imp').click()">Impor data</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="im(this)"><small class="rl bmsg" id="bm" role="status"></small></div>`;
 function bd(at){S.lb=at;save();const l=$("#bl");if(l)l.textContent="Cadangan terakhir: "+fdt(at);bm("File cadangan dibuat ("+S.tx.length+" catatan, "+S.acc.length+" akun).")}
 async function ex(){
  const at=new Date().toISOString(),j=JSON.stringify({app:"cateten",v:1,at,data:{...S,lb:at}},null,1),n="cateten-cadangan-"+ds(new Date())+".json";
@@ -271,7 +277,7 @@ function im(e){const f=e.files&&e.files[0];e.value="";if(!f)return;
  r.onerror=()=>bm("File tidak bisa dibaca.",1);
  r.onload=()=>{let o=null;try{o=cleanS(JSON.parse(r.result))}catch(x){}
   if(!o){bm("File tidak dikenali. Pilih file cadangan Cateten (.json).",1);return}
-  IM=o;sheet(`<h3>Impor cadangan</h3><p style="margin:0 0 8px">File ini berisi <b>${o.tx.length} catatan</b> dan <b>${o.acc.length} akun</b>${o.lb?" (dibuat "+fdt(o.lb)+")":""}.</p><p style="margin:0 0 8px;color:var(--mu)">Saat ini di perangkat: ${S.tx.length} catatan dan ${S.acc.length} akun. Impor akan <b>mengganti semua data</b> yang ada sekarang.</p><button class="btn" onclick="ci()">Ganti dengan data dari file</button><button class="btn out" onclick="ex()">Cadangkan data sekarang dulu</button><button class="btn out" onclick="IM=null;cl()">Batal</button>`)};
+  IM=o;sheet(`<h3>Impor cadangan</h3><p style="margin:0 0 8px">File ini berisi <b>${o.tx.length} catatan</b> dan <b>${o.acc.length} akun</b>${o.lb?" (dibuat "+fdt(o.lb)+")":""}.</p><p style="margin:0 0 8px;color:var(--mu)">Saat ini di perangkat: ${S.tx.length} catatan dan ${S.acc.length} akun. Impor akan <b>mengganti semua data</b> yang ada sekarang.</p><button class="btn" onclick="ci()">Ganti dengan data dari file</button><button class="btn out" onclick="ex()">Cadangkan data sekarang dulu</button><button class="btn out" onclick="IM=null;cl()">Batal</button><small class="rl bmsg" role="status"></small>`)};
  r.readAsText(f)}
 function ci(){if(!IM)return;S=IM;IM=null;ai=0;vw="day";so=0;qs="";save();cl();gen();render()}
 /* Pasang aplikasi */
@@ -281,14 +287,24 @@ const isIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(tab==="accs"&&!ai)render()});
 addEventListener("appinstalled",()=>{dp=null;render()});
 async function inst(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;render()}
-const inh=()=>standalone()?"":`<div class="card" style="margin-top:20px"><b>Pasang di layar utama</b>${dp?`<small class="rl">Dibuka seperti aplikasi biasa, layar penuh, dan bisa dipakai tanpa internet.</small><button class="btn" style="margin-top:12px" onclick="inst()">Pasang aplikasi</button>`:isIos()?`<small class="rl">Buka lewat Safari, ketuk tombol Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</small><small class="rl">Data di aplikasi terpisah dari Safari. Ekspor data di Safari dulu, lalu impor di aplikasi.</small>`:`<small class="rl">Buka menu ⋮ di browser, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</small>`}</div>`;
+const inh=()=>standalone()?"":`<div class="card"><b>Pasang di layar utama</b>${dp?`<small class="rl">Dibuka seperti aplikasi biasa, layar penuh, dan bisa dipakai tanpa internet.</small><button class="btn" style="margin-top:12px" onclick="inst()">Pasang aplikasi</button>`:isIos()?`<small class="rl">Buka lewat Safari, ketuk tombol Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</small><small class="rl">Data di aplikasi terpisah dari Safari. Ekspor data di Safari dulu, lalu impor di aplikasi.</small>`:`<small class="rl">Buka menu ⋮ di browser, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</small>`}</div>`;
+/* Setelan */
+const rsh=()=>`<div class="card"><b>Reset data</b><small class="rl">Hapus semua catatan dan akun, lalu mulai dari awal. Tidak bisa dibatalkan, jadi cadangkan dulu.</small><button class="btn out dg" style="margin-top:12px" onclick="rs1()">Reset semua data</button><small class="rl" id="rm" role="status"></small></div>`;
+function setl(){return `<div class="pg">Setelan</div>`+bkh()+inh()+rsh()}
+function rs1(){sheet(`<h3>Reset semua data?</h3><p style="margin:0 0 8px">Semua <b>${S.tx.length} catatan</b> dan <b>${S.acc.length} akun</b> di perangkat ini akan dihapus, lalu aplikasi kembali seperti baru.</p><p style="margin:0 0 8px;color:var(--mu)">Tindakan ini tidak bisa dibatalkan. Sebaiknya ekspor data dulu supaya bisa dipulihkan lewat Impor data.</p><button class="btn" onclick="ex()">Cadangkan data dulu</button><button class="btn out dg" onclick="rs2()">Lanjutkan reset</button><button class="btn out" onclick="cl()">Batal</button><small class="rl bmsg" role="status"></small>`)}
+function rs2(){sheet(`<h3>Konfirmasi terakhir</h3><p style="margin:0 0 4px">Ketik <b>RESET</b> di kolom di bawah untuk menghapus semua data secara permanen.</p><input id="rsw" placeholder="Ketik RESET" autocomplete="off" autocapitalize="characters" oninput="rsc(this)"><button class="btn dgp" id="rsb" disabled onclick="rs3()">Hapus semua data</button><button class="btn out" onclick="cl()">Batal</button>`)}
+function rsc(e){$("#rsb").disabled=e.value.trim().toUpperCase()!=="RESET"}
+function rs3(){const w=$("#rsw");if(!w||w.value.trim().toUpperCase()!=="RESET")return;
+ S={acc:[{id:1,name:"Cash",icon:"💵",init:0},{id:2,name:"Bank",icon:"🏦",init:0}],tx:[],nid:3,cc:{exp:[],inc:[]}};
+ IM=null;tab="set";ai=0;vw="day";so=0;qs="";M=now.getMonth();Y=now.getFullYear();save();cl();render();
+ const x=$("#rm");if(x){x.textContent="Semua data sudah dihapus. Aplikasi kembali seperti baru.";x.style.color="var(--g)"}}
 function accs(){
  if(ai)return adet();
  let h=`<div class="card hero"><small>Total semua akun</small><h1 style="margin-bottom:0">${sn(total())}</h1></div>`;
  S.acc.forEach(a=>{h+=`<div class="it" onclick="oa(${a.id})"><span class="ic">${a.icon}</span><div class="mid"><b>${esc(a.name)}</b></div><b>${sn(accBal(a))}</b></div>`});
- return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`+inh()+bkh()}
+ return h+`<button class="btn out" onclick="eacc(0)">+ Tambah akun</button>`}
 function render(){
- $("#app").innerHTML=tab==="home"?home():tab==="stats"?stats():accs();
+ $("#app").innerHTML=tab==="home"?home():tab==="stats"?stats():tab==="set"?setl():accs();
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  $("#fab").style.display=tab==="home"?"block":"none"}
 let ct=0;
