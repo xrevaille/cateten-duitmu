@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#e6e3df" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b2220" media="(prefers-color-scheme: dark)">
+<script>try{var t=JSON.parse(localStorage.getItem("keu-tema")||"{}"),h=document.documentElement;if(t.p&&t.p!=="sage")h.dataset.pal=t.p;if(t.m==="light"||t.m==="dark")h.dataset.theme=t.m}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +15,7 @@
 <title>Catatan Keuangan</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e6e3df;--card:#f1efec;--tx:#2c3a37;--mu:#55625f;--bd:rgba(80,96,90,.2);--pri:#55785f;--onp:#f8f7f4;--ring:rgba(179,166,212,.6);--g:#266848;--r:#a8392f;--k0:#4f7060;--k1:#78967f;--k2:#4f6b79;--k3:#8aa1ab;--k4:#9a8ec2;--k5:#c9bff0;--k6:#b5b1aa;--hero:linear-gradient(145deg,#dbe7dc,#cfdde0);--herotx:#2c3a37;--s1:7px 7px 16px rgba(104,98,90,.24),-7px -7px 16px rgba(255,255,255,.8);--s2:3px 3px 8px rgba(104,98,90,.22),-3px -3px 8px rgba(255,255,255,.85);--si:inset 2px 2px 5px rgba(104,98,90,.24),inset -2px -2px 5px rgba(255,255,255,.85);--nsh:0 -6px 18px rgba(104,98,90,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--sc:104,98,90;--bg:#e6e3df;--card:#f1efec;--tx:#2c3a37;--mu:#55625f;--bd:rgba(80,96,90,.2);--pri:#55785f;--onp:#f8f7f4;--ring:rgba(179,166,212,.6);--g:#266848;--r:#a8392f;--k0:#4f7060;--k1:#78967f;--k2:#4f6b79;--k3:#8aa1ab;--k4:#9a8ec2;--k5:#c9bff0;--k6:#b5b1aa;--hero:linear-gradient(145deg,#dbe7dc,#cfdde0);--herotx:#2c3a37;--s1:7px 7px 16px rgba(var(--sc),.24),-7px -7px 16px rgba(255,255,255,.8);--s2:3px 3px 8px rgba(var(--sc),.22),-3px -3px 8px rgba(255,255,255,.85);--si:inset 2px 2px 5px rgba(var(--sc),.24),inset -2px -2px 5px rgba(255,255,255,.85);--nsh:0 -6px 18px rgba(var(--sc),.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2220;--card:#263130;--tx:#e8eeeb;--mu:#a3b3ad;--bd:rgba(200,220,212,.16);--pri:#8fb59d;--onp:#12201a;--ring:rgba(179,166,212,.5);--g:#6fcf9f;--r:#f59a90;--k0:#8fb59d;--k1:#6f9a82;--k2:#7fa3b3;--k3:#a5bec8;--k4:#b3a6d4;--k5:#d3cbf0;--k6:#8d8a85;--hero:linear-gradient(145deg,#31453b,#2f4048);--herotx:#e8eeeb;--s1:7px 7px 16px rgba(0,0,0,.45),-5px -5px 14px rgba(255,255,255,.035);--s2:3px 3px 8px rgba(0,0,0,.4),-2px -2px 6px rgba(255,255,255,.03);--si:inset 2px 2px 5px rgba(0,0,0,.45),inset -2px -2px 5px rgba(255,255,255,.04);--nsh:0 -6px 18px rgba(0,0,0,.35);color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1b2220;--card:#263130;--tx:#e8eeeb;--mu:#a3b3ad;--bd:rgba(200,220,212,.16);--pri:#8fb59d;--onp:#12201a;--ring:rgba(179,166,212,.5);--g:#6fcf9f;--r:#f59a90;--k0:#8fb59d;--k1:#6f9a82;--k2:#7fa3b3;--k3:#a5bec8;--k4:#b3a6d4;--k5:#d3cbf0;--k6:#8d8a85;--hero:linear-gradient(145deg,#31453b,#2f4048);--herotx:#e8eeeb;--s1:7px 7px 16px rgba(0,0,0,.45),-5px -5px 14px rgba(255,255,255,.035);--s2:3px 3px 8px rgba(0,0,0,.4),-2px -2px 6px rgba(255,255,255,.03);--si:inset 2px 2px 5px rgba(0,0,0,.45),inset -2px -2px 5px rgba(255,255,255,.04);--nsh:0 -6px 18px rgba(0,0,0,.35);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -97,7 +98,7 @@ textarea{resize:none;display:block}
 .sub{margin-top:8px}
 .rl{display:block;margin-top:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal>div{background:var(--card);min-width:0;border-radius:10px;box-shadow:0 1px 3px rgba(104,98,90,.18)}
+.cal>div{background:var(--card);min-width:0;border-radius:10px;box-shadow:0 1px 3px rgba(var(--sc),.18)}
 .cal>.ch2{background:none;box-shadow:none}
 .cal>.cd.e{background:none;box-shadow:none}
 .ch2{font-size:10px;font-weight:600;color:var(--mu);text-align:center;padding:6px 0}
@@ -124,6 +125,26 @@ textarea{resize:none;display:block}
 .btn.dgp{background:var(--r);color:var(--onp)}
 .btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .btn:disabled:active{transform:none}
+:root[data-pal="kopi"]{--sc:120,90,60;--bg:#f1dabf;--card:#fffbff;--tx:#362417;--mu:#675545;--bd:rgba(54,36,23,.2);--pri:#5a4130;--onp:#f8f7f4;--ring:rgba(146,129,122,.6);--g:#266848;--r:#9e362c;--k0:#362417;--k1:#594334;--k2:#7a6557;--k3:#92817a;--k4:#b5a69c;--k5:#d1bfa8;--k6:#e8d3b6;--hero:linear-gradient(145deg,#fbeedb,#efd5b6);--herotx:#362417}
+@media (prefers-color-scheme:dark){:root[data-pal="kopi"]:not([data-theme="light"]){--bg:#140d08;--card:#2a1b12;--tx:#f1dabf;--mu:#b4a28f;--bd:rgba(241,218,191,.16);--pri:#e4c9a6;--onp:#0a0604;--ring:rgba(146,129,122,.5);--g:#6fcf9f;--r:#f59a90;--k0:#e4c9a6;--k1:#c4a47f;--k2:#92817a;--k3:#b5a69c;--k4:#d8b88c;--k5:#f0dcc0;--k6:#7a6a60;--hero:linear-gradient(145deg,#3d2a1c,#4a3626);--herotx:#f1dabf;color-scheme:dark}}
+:root[data-pal="kopi"][data-theme="dark"]{--bg:#140d08;--card:#2a1b12;--tx:#f1dabf;--mu:#b4a28f;--bd:rgba(241,218,191,.16);--pri:#e4c9a6;--onp:#0a0604;--ring:rgba(146,129,122,.5);--g:#6fcf9f;--r:#f59a90;--k0:#e4c9a6;--k1:#c4a47f;--k2:#92817a;--k3:#b5a69c;--k4:#d8b88c;--k5:#f0dcc0;--k6:#7a6a60;--hero:linear-gradient(145deg,#3d2a1c,#4a3626);--herotx:#f1dabf;color-scheme:dark}
+:root[data-pal="lavender"]{--sc:96,88,120;--bg:#e8e4ee;--card:#f4f1f8;--tx:#2f2a42;--mu:#605c6f;--bd:rgba(47,42,66,.2);--pri:#6a5c9a;--onp:#f8f7f4;--ring:rgba(185,169,230,.6);--g:#266848;--r:#a8392f;--k0:#6a5c9a;--k1:#9a8ec2;--k2:#5c7fa3;--k3:#8fb0c9;--k4:#c9a7d6;--k5:#d9cff3;--k6:#b5b1c0;--hero:linear-gradient(145deg,#e6def5,#d9e0f2);--herotx:#2f2a42}
+@media (prefers-color-scheme:dark){:root[data-pal="lavender"]:not([data-theme="light"]){--bg:#1d1a26;--card:#2a2636;--tx:#ece8f5;--mu:#aeaab7;--bd:rgba(236,232,245,.16);--pri:#b3a6e0;--onp:#0e0d13;--ring:rgba(185,169,230,.5);--g:#6fcf9f;--r:#f59a90;--k0:#b3a6e0;--k1:#8f84c4;--k2:#8fb0d6;--k3:#b7d0e8;--k4:#d3a8e0;--k5:#e6dcfa;--k6:#8e8a9c;--hero:linear-gradient(145deg,#38324f,#2f3a52);--herotx:#ece8f5;color-scheme:dark}}
+:root[data-pal="lavender"][data-theme="dark"]{--bg:#1d1a26;--card:#2a2636;--tx:#ece8f5;--mu:#aeaab7;--bd:rgba(236,232,245,.16);--pri:#b3a6e0;--onp:#0e0d13;--ring:rgba(185,169,230,.5);--g:#6fcf9f;--r:#f59a90;--k0:#b3a6e0;--k1:#8f84c4;--k2:#8fb0d6;--k3:#b7d0e8;--k4:#d3a8e0;--k5:#e6dcfa;--k6:#8e8a9c;--hero:linear-gradient(145deg,#38324f,#2f3a52);--herotx:#ece8f5;color-scheme:dark}
+:root[data-pal="samudra"]{--sc:80,100,115;--bg:#dde5e9;--card:#edf2f5;--tx:#1f3440;--mu:#4e5d65;--bd:rgba(31,52,64,.2);--pri:#3d6b82;--onp:#f8f7f4;--ring:rgba(156,195,216,.6);--g:#266848;--r:#9e362c;--k0:#2f5a70;--k1:#5b8aa3;--k2:#3f6f6a;--k3:#7fb0aa;--k4:#8a9bc4;--k5:#b8c9e0;--k6:#a9b4ba;--hero:linear-gradient(145deg,#d3e4ec,#cdd9e8);--herotx:#1f3440}
+@media (prefers-color-scheme:dark){:root[data-pal="samudra"]:not([data-theme="light"]){--bg:#151f26;--card:#1f2d37;--tx:#e5eef3;--mu:#a7b0b6;--bd:rgba(229,238,243,.16);--pri:#7fb3cc;--onp:#0a1013;--ring:rgba(156,195,216,.5);--g:#6fcf9f;--r:#f59a90;--k0:#7fb3cc;--k1:#5e93ad;--k2:#7fc4bb;--k3:#a8d8d2;--k4:#9aa9d6;--k5:#c4d0ec;--k6:#8b979d;--hero:linear-gradient(145deg,#25404f,#283a52);--herotx:#e5eef3;color-scheme:dark}}
+:root[data-pal="samudra"][data-theme="dark"]{--bg:#151f26;--card:#1f2d37;--tx:#e5eef3;--mu:#a7b0b6;--bd:rgba(229,238,243,.16);--pri:#7fb3cc;--onp:#0a1013;--ring:rgba(156,195,216,.5);--g:#6fcf9f;--r:#f59a90;--k0:#7fb3cc;--k1:#5e93ad;--k2:#7fc4bb;--k3:#a8d8d2;--k4:#9aa9d6;--k5:#c4d0ec;--k6:#8b979d;--hero:linear-gradient(145deg,#25404f,#283a52);--herotx:#e5eef3;color-scheme:dark}
+:root[data-pal="mawar"]{--sc:120,90,92;--bg:#eadfdc;--card:#f7f0ee;--tx:#43292d;--mu:#6e5a5c;--bd:rgba(67,41,45,.2);--pri:#9a5560;--onp:#f8f7f4;--ring:rgba(224,169,180,.6);--g:#266848;--r:#a8392f;--k0:#9a5560;--k1:#c47f89;--k2:#7a5a7a;--k3:#b79ab8;--k4:#d9a77c;--k5:#e6c7a8;--k6:#b9aaa6;--hero:linear-gradient(145deg,#f3dfdc,#ead7e0);--herotx:#43292d}
+@media (prefers-color-scheme:dark){:root[data-pal="mawar"]:not([data-theme="light"]){--bg:#231a1c;--card:#32252a;--tx:#f5e8ea;--mu:#b6aaac;--bd:rgba(245,232,234,.16);--pri:#e0a0ac;--onp:#120d0e;--ring:rgba(224,169,180,.5);--g:#6fcf9f;--r:#f59a90;--k0:#e0a0ac;--k1:#c47f89;--k2:#b394c0;--k3:#d4b8dc;--k4:#e0b88f;--k5:#f0d4b8;--k6:#9a8e90;--hero:linear-gradient(145deg,#4a2f36,#3f2f45);--herotx:#f5e8ea;color-scheme:dark}}
+:root[data-pal="mawar"][data-theme="dark"]{--bg:#231a1c;--card:#32252a;--tx:#f5e8ea;--mu:#b6aaac;--bd:rgba(245,232,234,.16);--pri:#e0a0ac;--onp:#120d0e;--ring:rgba(224,169,180,.5);--g:#6fcf9f;--r:#f59a90;--k0:#e0a0ac;--k1:#c47f89;--k2:#b394c0;--k3:#d4b8dc;--k4:#e0b88f;--k5:#f0d4b8;--k6:#9a8e90;--hero:linear-gradient(145deg,#4a2f36,#3f2f45);--herotx:#f5e8ea;color-scheme:dark}
+:root[data-pal="grafit"]{--sc:90,92,96;--bg:#e3e3e1;--card:#f0f0ee;--tx:#25292d;--mu:#585b5d;--bd:rgba(37,41,45,.2);--pri:#3a4046;--onp:#f8f7f4;--ring:rgba(170,180,189,.6);--g:#266848;--r:#a8392f;--k0:#25292d;--k1:#4a5158;--k2:#6e767d;--k3:#929aa1;--k4:#b4bac0;--k5:#d0d4d8;--k6:#aaa7a1;--hero:linear-gradient(145deg,#e6e6e4,#d9dde0);--herotx:#25292d}
+@media (prefers-color-scheme:dark){:root[data-pal="grafit"]:not([data-theme="light"]){--bg:#141516;--card:#202224;--tx:#e8e9ea;--mu:#a8a9aa;--bd:rgba(232,233,234,.16);--pri:#b8c0c8;--onp:#0a0a0b;--ring:rgba(170,180,189,.5);--g:#6fcf9f;--r:#f59a90;--k0:#b8c0c8;--k1:#8e979f;--k2:#737c84;--k3:#a4abb2;--k4:#cfd4d9;--k5:#e5e8ea;--k6:#6f6c66;--hero:linear-gradient(145deg,#2c2f33,#2a3036);--herotx:#e8e9ea;color-scheme:dark}}
+:root[data-pal="grafit"][data-theme="dark"]{--bg:#141516;--card:#202224;--tx:#e8e9ea;--mu:#a8a9aa;--bd:rgba(232,233,234,.16);--pri:#b8c0c8;--onp:#0a0a0b;--ring:rgba(170,180,189,.5);--g:#6fcf9f;--r:#f59a90;--k0:#b8c0c8;--k1:#8e979f;--k2:#737c84;--k3:#a4abb2;--k4:#cfd4d9;--k5:#e5e8ea;--k6:#6f6c66;--hero:linear-gradient(145deg,#2c2f33,#2a3036);--herotx:#e8e9ea;color-scheme:dark}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tl{border:0;border-radius:16px;padding:12px 6px 10px;background:var(--bg);box-shadow:var(--s2);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--tx)}
+.tl.on{box-shadow:var(--si),0 0 0 2px var(--pri)}
+.tl:active{box-shadow:var(--si)}
+.sw{display:flex}.sw i{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);margin-left:-6px}.sw i:first-child{margin-left:0}
 </style>
 </head>
 <body>
@@ -288,17 +309,30 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(tab==="acc
 addEventListener("appinstalled",()=>{dp=null;render()});
 async function inst(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;render()}
 const inh=()=>standalone()?"":`<div class="card"><b>Pasang di layar utama</b>${dp?`<small class="rl">Dibuka seperti aplikasi biasa, layar penuh, dan bisa dipakai tanpa internet.</small><button class="btn" style="margin-top:12px" onclick="inst()">Pasang aplikasi</button>`:isIos()?`<small class="rl">Buka lewat Safari, ketuk tombol Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</small><small class="rl">Data di aplikasi terpisah dari Safari. Ekspor data di Safari dulu, lalu impor di aplikasi.</small>`:`<small class="rl">Buka menu ⋮ di browser, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</small>`}</div>`;
+/* Tema */
+const PAL=[{"id": "sage", "n": "Sage", "sw": ["#e6e3df", "#55785f", "#9a8ec2"]}, {"id": "kopi", "n": "Kopi", "sw": ["#f1dabf", "#5a4130", "#b5a69c"]}, {"id": "lavender", "n": "Lavender", "sw": ["#e8e4ee", "#6a5c9a", "#c9a7d6"]}, {"id": "samudra", "n": "Samudra", "sw": ["#dde5e9", "#3d6b82", "#8a9bc4"]}, {"id": "mawar", "n": "Mawar", "sw": ["#eadfdc", "#9a5560", "#d9a77c"]}, {"id": "grafit", "n": "Grafit", "sw": ["#e3e3e1", "#3a4046", "#b4bac0"]}],TK="keu-tema";
+let TM={p:"sage",m:"auto"};try{TM={...TM,...JSON.parse(localStorage.getItem(TK)||"{}")}}catch(e){}
+if(!PAL.some(x=>x.id===TM.p))TM.p="sage";if(!["auto","light","dark"].includes(TM.m))TM.m="auto";
+function applyT(){const h=document.documentElement;if(TM.p==="sage")delete h.dataset.pal;else h.dataset.pal=TM.p;if(TM.m==="auto")delete h.dataset.theme;else h.dataset.theme=TM.m;
+ const c=getComputedStyle(h).getPropertyValue("--bg").trim();document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i)m.remove();else{m.removeAttribute("media");if(c)m.content=c}})}
+function markT(){document.querySelectorAll(".tl").forEach(b=>{const on=b.dataset.p===TM.p;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});document.querySelectorAll("#tmseg button").forEach(b=>b.classList.toggle("on",b.dataset.m===TM.m))}
+function saveT(){try{localStorage.setItem(TK,JSON.stringify(TM))}catch(e){}applyT();markT()}
+function stm(p){TM.p=p;saveT()}
+function smd(m){TM.m=m;saveT()}
+if(typeof matchMedia==="function"){const mq=matchMedia("(prefers-color-scheme: dark)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(()=>{if(TM.m==="auto")applyT()})}
+applyT();
+const tmh=()=>`<div class="card"><b>Tema</b><small class="rl">Pilih kombinasi warna yang kamu suka.</small><div class="tg">${PAL.map(x=>`<button class="tl ${x.id===TM.p?"on":""}" data-p="${x.id}" aria-pressed="${x.id===TM.p}" onclick="stm('${x.id}')"><span class="sw">${x.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><span>${x.n}</span></button>`).join("")}</div><div class="seg" id="tmseg" style="margin:14px 0 0">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(([k,l])=>`<button class="${TM.m===k?"on":""}" data-m="${k}" onclick="smd('${k}')">${l}</button>`).join("")}</div><small class="rl">Otomatis mengikuti pengaturan terang atau gelap di HP.</small></div>`;
 /* Setelan */
 const rsh=()=>`<div class="card"><b>Reset data</b><small class="rl">Hapus semua catatan dan akun, lalu mulai dari awal. Tidak bisa dibatalkan, jadi cadangkan dulu.</small><button class="btn out dg" style="margin-top:12px" onclick="rs1()">Reset semua data</button><small class="rl" id="rm" role="status"></small></div>`;
 /* Versi aplikasi */
-const VER="2026.12.10";
+const VER="2026.12.10-2";
 const upc=()=>`<div class="card"><b>Versi aplikasi</b><small class="rl">Versi ${VER}. Kalau tampilan belum berubah setelah file di GitHub diperbarui, tekan tombol di bawah. Catatanmu tidak terhapus.</small><button class="btn out" style="margin-top:12px" onclick="upd()">Perbarui aplikasi</button><small class="rl" id="um" role="status"></small></div>`;
 async function upd(){const m=$("#um");if(m)m.textContent="Memuat versi terbaru…";
  try{await fetch(location.pathname,{cache:"reload"})}catch(e){if(m){m.textContent="Tidak bisa memeriksa. Pastikan internet aktif.";m.style.color="var(--r)"}return}
  try{if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
  if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
  location.replace(location.pathname+"?u="+Date.now())}
-function setl(){return `<div class="pg">Setelan</div>`+bkh()+inh()+upc()+rsh()}
+function setl(){return `<div class="pg">Setelan</div>`+tmh()+bkh()+inh()+upc()+rsh()}
 function rs1(){sheet(`<h3>Reset semua data?</h3><p style="margin:0 0 8px">Semua <b>${S.tx.length} catatan</b> dan <b>${S.acc.length} akun</b> di perangkat ini akan dihapus, lalu aplikasi kembali seperti baru.</p><p style="margin:0 0 8px;color:var(--mu)">Tindakan ini tidak bisa dibatalkan. Sebaiknya ekspor data dulu supaya bisa dipulihkan lewat Impor data.</p><button class="btn" onclick="ex()">Cadangkan data dulu</button><button class="btn out dg" onclick="rs2()">Lanjutkan reset</button><button class="btn out" onclick="cl()">Batal</button><small class="rl bmsg" role="status"></small>`)}
 function rs2(){sheet(`<h3>Konfirmasi terakhir</h3><p style="margin:0 0 4px">Ketik <b>RESET</b> di kolom di bawah untuk menghapus semua data secara permanen.</p><input id="rsw" placeholder="Ketik RESET" autocomplete="off" autocapitalize="characters" oninput="rsc(this)"><button class="btn dgp" id="rsb" disabled onclick="rs3()">Hapus semua data</button><button class="btn out" onclick="cl()">Batal</button>`)}
 function rsc(e){$("#rsb").disabled=e.value.trim().toUpperCase()!=="RESET"}
