@@ -173,7 +173,9 @@ const split=n=>{const m=EM.exec(n);return m?[m[1],n.slice(m[0].length)||n]:[null
 const ck=n=>split(String(n))[1].trim().toLowerCase();
 const DEXP=["Bulanan","Harian","Sosial","Transportasi","Pendidikan","Jajan","Self reward"],DINC=["Gaji","Bonus","Hadiah","Lainnya"];
 const ICON={Bulanan:"📅",Harian:"☀️",Sosial:"🤝",Transportasi:"🚗",Pendidikan:"🎓",Jajan:"🍜","Self reward":"🎁",Gaji:"💼",Bonus:"💰",Hadiah:"🎉",Lainnya:"📦",Makanan:"🍜",Transport:"🚗",Belanja:"🛍️",Tagihan:"🧾",Hiburan:"🎮",Kesehatan:"💊"};
-function mig(o){if(!o.cl){o.cl={exp:DEXP.slice(),inc:DINC.slice()};const c=o.cc||{};["exp","inc"].forEach(t=>(c[t]||[]).forEach(n=>{if(!o.cl[t].some(x=>ck(x)===ck(n)))o.cl[t].push(n)}))}delete o.cc;return o}
+function mig(o){if(!o.cl){o.cl={exp:DEXP.slice(),inc:DINC.slice()};const c=o.cc||{};["exp","inc"].forEach(t=>(c[t]||[]).forEach(n=>{if(!o.cl[t].some(x=>ck(x)===ck(n)))o.cl[t].push(n)}))}if(o.al&&!o.al.list){const a=o.al;o.al={on:a.on!==false,list:(a.total>0&&Array.isArray(a.it)&&a.it.length)?[{id:o.nid++,name:"Alokasi",total:a.total,it:a.it,s:a.s||(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date())}]:[]}}
+if(!o.al)o.al={on:true,list:[]};if(!Array.isArray(o.rk))o.rk=[];
+delete o.cc;return o}
 mig(S);
 const save=()=>{try{localStorage.setItem("keu1",JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -258,7 +260,7 @@ function stats(){
  h+=`<div class="card ch"><svg viewBox="0 0 42 42" width="230" height="230" role="img" aria-label="Komposisi kategori"><g transform="rotate(-90 21 21)">${seg}</g><text x="21" y="20" text-anchor="middle" font-size="2.6" opacity=".6">Total</text><text x="21" y="24.5" text-anchor="middle" font-size="3" font-weight="600">${rp(tot)}</text></svg></div><div class="card">`;
  rows.forEach(([n,v])=>{const c=cat(st,n);h+=`<div class="lg"><span class="dot" style="background:${c[2]}"></span><span>${c[1]} ${esc(c[3]||n)}</span><small>${(v/tot*100).toFixed(1)}%</small><b>${rp(v)}</b></div>`});
  return h+`</div>`}
-function sst(t){st=t;render()}
+function sst(t){st=t;if(t==="al")AI=0;render()}
 function oa(id){ai=id;avw="mon";render()}
 function bk(){ai=0;render()}
 function sav(v){avw=v;render()}
@@ -308,7 +310,12 @@ function cleanS(o){
  const mx=tx.reduce((m,t)=>Math.max(m,t.id),acc.reduce((m,a)=>Math.max(m,a.id),0));
  const r={acc,tx,nid:Math.max(fin(d.nid)?d.nid:0,mx+1)};
  if(d.cl&&typeof d.cl==="object")r.cl={exp:nm(d.cl.exp),inc:nm(d.cl.inc)};else r.cc={exp:nm(d.cc&&d.cc.exp),inc:nm(d.cc&&d.cc.inc)};
- const al0=d.al;if(al0&&typeof al0==="object")r.al={on:al0.on!==false,total:fin(al0.total)&&al0.total>0?Math.round(al0.total):0,it:(Array.isArray(al0.it)?al0.it:[]).filter(x=>x&&typeof x.c==="string"&&fin(x.p)&&x.p>0&&x.p<=100).map(x=>({c:x.c.slice(0,24),p:x.p})).slice(0,40),s:okd(al0.s)?al0.s:ds(new Date())};
+  const okk=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v),al0=d.al;
+  if(al0&&typeof al0==="object"){const raw=Array.isArray(al0.list)?al0.list:((fin(al0.total)&&al0.total>0&&Array.isArray(al0.it))?[{name:"Alokasi",total:al0.total,it:al0.it,s:al0.s}]:[]),ids=new Set();
+   r.al={on:al0.on!==false,list:raw.filter(a=>a&&fin(a.total)&&a.total>0&&Array.isArray(a.it)).slice(0,30).map(a=>{const id=fin(a.id)&&!ids.has(a.id)?a.id:r.nid++;ids.add(id);return{id,name:str(a.name,30).trim()||"Alokasi",total:Math.round(a.total),it:a.it.filter(x=>x&&typeof x.c==="string"&&fin(x.p)&&x.p>0&&x.p<=100).map(x=>({c:x.c.slice(0,40),p:x.p})).slice(0,40),s:okk(a.s)?a.s:ds(new Date())}}).filter(a=>a.it.length)};
+   r.nid=r.al.list.reduce((m,a)=>Math.max(m,a.id+1),r.nid)}
+  r.rk=(Array.isArray(d.rk)?d.rk:[]).slice(0,200).filter(x=>x&&okk(x.s)&&okk(x.e)&&Array.isArray(x.R)&&fin(x.total)).map(x=>{const R=x.R.filter(y=>y&&typeof y.c==="string"&&[y.p,y.a,y.u,y.r].every(fin)).slice(0,40).map(y=>({c:y.c.slice(0,40),p:y.p,a:y.a,u:y.u,r:y.r}));return{id:fin(x.id)?x.id:r.nid++,aid:fin(x.aid)?x.aid:0,name:str(x.name,30).trim()||"Alokasi",total:x.total,s:x.s,e:x.e,R,U:R.reduce((t,y)=>t+y.u,0),S:R.reduce((t,y)=>t+y.r,0)}});
+  r.nid=r.rk.reduce((m,x)=>Math.max(m,x.id+1),r.nid);
  if(typeof d.lb==="string"&&!isNaN(new Date(d.lb)))r.lb=d.lb;
  return mig(r)}
 function im(e){const f=e.files&&e.files[0];e.value="";if(!f)return;
@@ -353,52 +360,87 @@ function tdm(){cap();F.dm=!F.dm;F.dk=null;F.nc=0;form()}
 function dk(n){cap();const L=S.cl[F.type];if(F.dk!==n){F.dk=n;form();return}F.dk=null;
  if(L.length<=1){form();$("#er").textContent="Sisakan minimal satu kategori.";return}
  S.cl[F.type]=L.filter(x=>x!==n);if(F.cat===n)F.cat=(cats(F.type)[0]||[""])[0];save();form()}
+/* Alokasi: beberapa alokasi dan rekap */
+let AI=0,RD=0;
+const PEN2='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const alOn=()=>!S.al||S.al.on!==false;
-const alCfg=()=>!!(S.al&&S.al.total>0&&S.al.it&&S.al.it.length);
-const alUsed=k=>S.tx.filter(t=>t.type==="exp"&&t.d>=S.al.s&&ck(t.cat)===ck(k)).reduce((s,t)=>s+t.amt,0);
-const alRows=()=>S.al.it.map(x=>{const a=S.al.total*x.p/100,u=alUsed(x.c);return{c:x.c,p:x.p,a,u,r:a-u}});
+const alL=()=>(S.al&&S.al.list)||[];
+const alAny=()=>alOn()&&alL().length>0;
 const segS=()=>`<div class="seg">${[["exp","Pengeluaran"],["inc","Pemasukan"]].concat(alOn()?[["al","Alokasi"]]:[]).map(([k,l])=>`<button class="${st===k?"on":""}" onclick="sst('${k}')">${l}</button>`).join("")}</div>`;
-function tal(){S.al=S.al||{total:0,it:[],s:ds(new Date())};S.al.on=!alOn();if(st==="al"&&!S.al.on)st="exp";save();render()}
+const fs2=v=>new Date(v.slice(0,10)+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+(v.length>10?", "+v.slice(11).replace(":","."):"");
+const inP=(a,t)=>(t.d+"T"+(t.t||"00:00"))>=(a.s.length>10?a.s:a.s+"T00:00");
+const alUsed=(a,k)=>S.tx.filter(t=>t.type==="exp"&&ck(t.cat)===ck(k)&&inP(a,t)).reduce((s,t)=>s+t.amt,0);
+const alRows=a=>a.it.map(x=>{const j=a.total*x.p/100,u=alUsed(a,x.c);return{c:x.c,p:x.p,a:j,u,r:j-u}});
+const alSum=a=>{const R=alRows(a);return{R,U:R.reduce((s,x)=>s+x.u,0),S:R.reduce((s,x)=>s+x.r,0),P:R.reduce((s,x)=>s+x.p,0)}};
+const alFlat=()=>alOn()?alL().flatMap(a=>alRows(a).map(x=>({...x,n:a.name}))):[];
+function tal(){S.al=S.al||{on:true,list:[]};S.al.on=!alOn();if(st==="al"&&!S.al.on)st="exp";save();render()}
 const alh=()=>`<div class="card"><b>Alokasi anggaran</b><small class="rl">Bagi saldo ke kategori pengeluaran dan pantau sisa jatahnya di menu Statistik. Saldo akunmu tidak berubah.</small><button class="chip ${alOn()?"on":""}" style="margin-top:12px" onclick="tal()" aria-pressed="${alOn()}">${alOn()?"Aktif":"Nonaktif"}</button></div>`;
-const abn=()=>{if(!alOn()||!alCfg())return "";const o=alRows().filter(x=>x.r<=0);if(!o.length)return "";
- const t=o.slice(0,2).map(x=>esc(cat("exp",x.c)[3]||x.c)+" "+(x.r<0?sn(x.r):"Rp 0")).join(", ")+(o.length>2?" +"+(o.length-2)+" lain":"");
+const abn=()=>{const m=alL().length>1,o=alFlat().filter(x=>x.r<=0);if(!o.length)return "";
+ const t=o.slice(0,2).map(x=>esc(cat("exp",x.c)[3]||x.c)+(m?" ("+esc(x.n)+")":"")+" "+(x.r<0?sn(x.r):"Rp 0")).join(", ")+(o.length>2?" +"+(o.length-2)+" lain":"");
  return `<div class="abn" onclick="goAl()" role="status">⚠️ Jatah habis: ${t}</div>`};
-function goAl(){tab="stats";st="al";so=0;pv=0;render()}
+function goAl(){tab="stats";st="al";AI=0;so=0;pv=0;render()}
+function oal(id){AI=id;render()}
+function alb(){AI=0;render()}
+const alcard=x=>{const c=cat("exp",x.c),w=x.a?Math.min(100,Math.max(0,x.u/x.a*100)):100,k=x.r<=0?"x":x.r<=x.a*.2?"w":"";
+ return `<div class="card al"><div class="alh"><span>${c[1]} ${esc(c[3]||x.c)}</span><b class="${x.r<=0?"r":""}">${k==="w"?"⚠️ ":""}Sisa ${sn(x.r)}</b></div><div class="bar ${k}"><i style="width:${w}%"></i></div><small>Jatah ${rp(x.a)} (${x.p}%) · terpakai ${rp(x.u)} (${Math.round(x.a?x.u/x.a*100:0)}%)</small></div>`};
+const rkrows=R=>R.map(x=>{const c=cat("exp",x.c);return `<div class="it" style="box-shadow:none;background:none;padding:8px 0;margin:0;cursor:default"><span class="ic">${c[1]}</span><div class="mid"><b>${esc(c[3]||x.c)}</b><small>Jatah ${rp(x.a)} (${x.p}%) · terpakai ${rp(x.u)}</small></div><b class="${x.r<0?"r":x.r>0?"g":""}">${x.r<0?"Minus ":"Sisa "}${rp(Math.abs(x.r))}</b></div>`}).join("");
+const rkh=()=>{const r=(S.rk||[]).slice().sort((a,b)=>b.e.localeCompare(a.e));if(!r.length)return "";
+ return `<div class="dh"><span>Riwayat rekap</span></div>`+r.map(x=>`<div class="it" onclick="rkv(${x.id})"><span class="ic">🗂️</span><div class="mid"><b>${esc(x.name)}</b><small>${fs2(x.s)} – ${fs2(x.e)}</small></div><b class="${x.S<0?"r":""}">${x.S<0?"Minus ":"Sisa "}${rp(Math.abs(x.S))}</b></div>`).join("")};
 function alv(){
- if(!alCfg())return `<div class="card"><b>Alokasi anggaran</b><small class="rl">Bagi saldo ke beberapa kategori, misalnya 60% / 30% / 10%. Jatah berkurang otomatis saat kamu mencatat pengeluaran di kategori itu. Saldo akunmu tidak berubah.</small><button class="btn" style="margin-top:12px" onclick="eal()">Atur alokasi</button></div>`;
- const R=alRows(),T=S.al.total,U=R.reduce((s,x)=>s+x.u,0),P=R.reduce((s,x)=>s+x.p,0);
- let h=`<div class="card hero"><small>Total alokasi, dihitung sejak ${dl(S.al.s)}</small><h1 style="margin-bottom:12px">${rp(T)}</h1><div class="row r3"><div><small>Terpakai</small><b class="r">${rp(U)}</b></div><div><small>Sisa jatah</small><b>${sn(R.reduce((s,x)=>s+x.r,0))}</b></div>${P<100?`<div><small>Belum dibagi ${+(100-P).toFixed(1)}%</small><b>${rp(T*(100-P)/100)}</b></div>`:""}</div></div>`;
- R.forEach(x=>{const c=cat("exp",x.c),w=x.a?Math.min(100,Math.max(0,x.u/x.a*100)):100,k=x.r<=0?"x":x.r<=x.a*.2?"w":"";
-  h+=`<div class="card al"><div class="alh"><span>${c[1]} ${esc(c[3]||x.c)}</span><b class="${x.r<=0?"r":""}">${k==="w"?"⚠️ ":""}Sisa ${sn(x.r)}</b></div><div class="bar ${k}"><i style="width:${w}%"></i></div><small>Jatah ${rp(x.a)} (${x.p}%) · terpakai ${rp(x.u)} (${Math.round(x.a?x.u/x.a*100:0)}%)</small></div>`});
- return h+`<button class="btn out" onclick="eal()">Ubah alokasi</button>`}
-function eal(){const a=alCfg()?S.al:null;AF=a?{t:a.total,it:a.it.map(x=>({c:x.c,p:String(x.p)})),rs:0}:{t:"",it:[{c:(cats("exp")[0]||[""])[0],p:""}],rs:1};alf()}
-function alcap(){if($("#alt")){AF.t=$("#alt").value;AF.it.forEach((x,i)=>{x.c=$("#alc"+i).value;x.p=$("#alp"+i).value})}}
+ if(AI){const a=alL().find(x=>x.id===AI);if(a)return aldet(a);AI=0}
+ if(!alL().length)return `<div class="card"><b>Alokasi anggaran</b><small class="rl">Bagi saldo ke beberapa kategori, misalnya 60% / 30% / 10%. Jatah berkurang otomatis saat kamu mencatat pengeluaran di kategori itu. Kamu bisa membuat beberapa alokasi. Saldo akunmu tidak berubah.</small><button class="btn" style="margin-top:12px" onclick="eal(0)">Buat alokasi</button></div>`+rkh();
+ let h="";
+ alL().forEach(a=>{const s=alSum(a),n=s.R.filter(x=>x.r>0&&x.r<=x.a*.2).length,z=s.R.filter(x=>x.r<=0).length,w=a.total?Math.min(100,Math.max(0,s.U/a.total*100)):0;
+  h+=`<div class="card al" onclick="oal(${a.id})" style="cursor:pointer"><div class="alh"><b>${esc(a.name)}</b><b class="${s.S<0?"r":""}">Sisa ${sn(s.S)}</b></div><div class="bar ${z?"x":n?"w":""}"><i style="width:${w}%"></i></div><small>Total ${rp(a.total)} · terpakai ${rp(s.U)} (${Math.round(a.total?s.U/a.total*100:0)}%)${z?` · ⚠️ ${z} habis`:n?` · ⚠️ ${n} hampir habis`:""}</small></div>`});
+ return h+`<button class="btn out" onclick="eal(0)">+ Alokasi baru</button>`+rkh()}
+function aldet(a){const s=alSum(a);
+ let h=`<div class="tp"><button class="sbtn" onclick="alb()" aria-label="Kembali">‹</button><b class="ttl">${esc(a.name)}</b><button class="sbtn" onclick="eal(${a.id})" aria-label="Ubah alokasi">${PEN2}</button></div>`;
+ h+=`<div class="card hero"><small>Total alokasi, dihitung sejak ${fs2(a.s)}</small><h1 style="margin-bottom:12px">${rp(a.total)}</h1><div class="row r3"><div><small>Terpakai</small><b class="r">${rp(s.U)}</b></div><div><small>Sisa jatah</small><b>${sn(s.S)}</b></div>${s.P<100?`<div><small>Belum dibagi ${+(100-s.P).toFixed(1)}%</small><b>${rp(a.total*(100-s.P)/100)}</b></div>`:""}</div></div>`;
+ s.R.forEach(x=>{h+=alcard(x)});
+ return h+`<button class="btn" onclick="rk1(${a.id})">Rekap alokasi</button><button class="btn out" onclick="eal(${a.id})">Ubah alokasi</button>`}
+function rk1(id){const a=alL().find(x=>x.id===id);if(!a)return;const s=alSum(a);
+ sheet(`<h3>Rekap alokasi</h3><p style="margin:0 0 8px"><b>${esc(a.name)}</b><br><small>Sejak ${fs2(a.s)}</small></p>${rkrows(s.R)}<div class="alh" style="margin-top:8px"><b>Total</b><b class="${s.S<0?"r":""}">${s.S<0?"Minus ":"Sisa "}${rp(Math.abs(s.S))}</b></div><p style="margin:12px 0 4px;color:var(--mu);font-size:13px">Rekap ini disimpan di Riwayat rekap. Lalu alokasi direset: jatah kembali penuh dan pengeluaran dihitung ulang dari sekarang. Saldo akunmu tidak berubah.</p><button class="btn" onclick="rk2(${id})">Simpan rekap dan reset</button><button class="btn out" onclick="cl()">Batal</button>`)}
+function rk2(id){const a=alL().find(x=>x.id===id);if(!a)return;const s=alSum(a),n=new Date(),e=ds(n)+"T"+hm(n);
+ S.rk=S.rk||[];S.rk.push({id:S.nid++,aid:a.id,name:a.name,total:a.total,s:a.s,e,R:s.R.map(x=>({c:x.c,p:x.p,a:x.a,u:x.u,r:x.r})),U:s.U,S:s.S});
+ a.s=e;save();cl();render()}
+function rkv(id){const x=(S.rk||[]).find(r=>r.id===id);if(!x)return;RD=0;
+ sheet(`<h3>Rekap alokasi</h3><p style="margin:0 0 8px"><b>${esc(x.name)}</b><br><small>${fs2(x.s)} sampai ${fs2(x.e)} · total ${rp(x.total)}</small></p>${rkrows(x.R)}<div class="alh" style="margin-top:8px"><b>Total</b><b class="${x.S<0?"r":""}">${x.S<0?"Minus ":"Sisa "}${rp(Math.abs(x.S))}</b></div><button class="btn out dg" id="rkd" onclick="rkx(${id})">Hapus rekap</button><button class="btn out" onclick="cl()">Tutup</button>`)}
+function rkx(id){if(RD!==id){RD=id;$("#rkd").textContent="Tap lagi untuk menghapus";return}S.rk=S.rk.filter(r=>r.id!==id);RD=0;save();cl();render()}
+function eal(id){const a=alL().find(x=>x.id===id);
+ AF=a?{id:a.id,n:a.name,t:a.total,it:a.it.map(x=>({c:x.c,p:String(x.p)})),rs:0,del:0}:{id:0,n:"",t:"",it:[{c:(cats("exp")[0]||[""])[0],p:""}],rs:0,del:0};alf()}
+function alcap(){if($("#alt")){AF.n=$("#alnm").value;AF.t=$("#alt").value;AF.it.forEach((x,i)=>{x.c=$("#alc"+i).value;x.p=$("#alp"+i).value})}}
 function alf(){const L=cats("exp");
  const opt=c=>(L.some(y=>ck(y[0])===ck(c))?L:L.concat([mk(c,6)])).map(y=>`<option value="${esc(y[0])}" ${ck(y[0])===ck(c)?"selected":""}>${y[1]} ${esc(y[3])}</option>`).join("");
- sheet(`<h3>Atur alokasi</h3><label>Saldo yang dialokasikan (Rp)</label><input id="alt" inputmode="numeric" placeholder="2,000,000" autocomplete="off" oninput="fmi(this);alp()" value="${fm(AF.t||"")}">
+ sheet(`<h3>${AF.id?"Ubah alokasi":"Alokasi baru"}</h3><label>Nama alokasi</label><input id="alnm" maxlength="30" placeholder="Contoh: Bulan Desember" autocomplete="off" value="${esc(AF.n||"")}">
+<label>Saldo yang dialokasikan (Rp)</label><input id="alt" inputmode="numeric" placeholder="2,000,000" autocomplete="off" oninput="fmi(this);alp()" value="${fm(AF.t||"")}">
 <label>Pembagian per kategori</label>${AF.it.map((x,i)=>`<div class="dr" style="margin-bottom:6px"><select id="alc${i}" onchange="alp()">${opt(x.c)}</select><input id="alp${i}" inputmode="numeric" maxlength="3" placeholder="%" style="flex:0 0 76px;text-align:right" oninput="fmi(this);alp()" value="${esc(x.p)}"><button class="chip" onclick="aldel(${i})" aria-label="Hapus baris">✕</button></div><small class="rl" id="aln${i}" style="margin:0 0 8px"></small>`).join("")}
 <button class="chip" onclick="aladd()">+ Tambah kategori</button><small class="rl" id="als"></small>
-${S.al&&alCfg()?`<div style="margin-top:12px"><button class="chip ${AF.rs?"on":""}" onclick="alrs()">Mulai hitung ulang dari hari ini</button></div>`:""}
-<div class="er" id="er"></div><button class="btn" onclick="alsv()">Simpan</button><button class="btn out" onclick="cl()">Batal</button>`);alp()}
+${AF.id?`<div style="margin-top:12px"><button class="chip ${AF.rs?"on":""}" onclick="alrs()">Mulai hitung ulang dari hari ini</button></div>`:""}
+<div class="er" id="er"></div><button class="btn" onclick="alsv()">Simpan</button><button class="btn out" onclick="cl()">Batal</button>${AF.id?`<button class="btn out dg" onclick="alx()">${AF.del?"Tap lagi untuk menghapus":"Hapus alokasi"}</button>`:""}`);alp()}
 function alp(){const T=num($("#alt").value);let P=0;AF.it.forEach((x,i)=>{const p=Math.min(100,num($("#alp"+i).value));P+=p;const n=$("#aln"+i);if(n)n.textContent=p?"= "+rp(T*p/100):""});
  const e=$("#als");if(e){e.textContent=P>100?"Total "+P+"% melebihi 100%.":"Total "+P+"%"+(P<100?" · "+(100-P)+"% belum dialokasikan":"");e.style.color=P>100?"var(--r)":"var(--mu)"}}
 function aladd(){alcap();const u=new Set(AF.it.map(x=>ck(x.c))),f=cats("exp").find(c=>!u.has(ck(c[0])));if(!f)return;AF.it.push({c:f[0],p:""});alf()}
 function aldel(i){alcap();if(AF.it.length>1)AF.it.splice(i,1);alf()}
 function alrs(){alcap();AF.rs=!AF.rs;alf()}
+function alx(){alcap();if(!AF.del){AF.del=1;alf();return}S.al.list=S.al.list.filter(x=>x.id!==AF.id);AI=0;save();cl();render()}
 function alsv(){alcap();const T=num(AF.t),er=m=>{$("#er").textContent=m};
  if(!T)return er("Isi saldo yang dialokasikan.");
  const it=AF.it.map(x=>({c:x.c,p:Math.min(100,num(x.p))}));
  if(it.some(x=>!x.p))return er("Isi persen untuk tiap kategori.");
  if(new Set(it.map(x=>ck(x.c))).size<it.length)return er("Kategori tidak boleh sama.");
  if(it.reduce((s,x)=>s+x.p,0)>100)return er("Total persen melebihi 100%.");
- S.al={on:alOn(),total:T,it,s:(AF.rs||!S.al||!S.al.s)?ds(new Date()):S.al.s};save();st="al";cl();render()}
-function alChk(){if(!alOn()||!alCfg())return;try{if(sessionStorage.getItem("keu-al"))return}catch(e){}
- const n=alRows().filter(x=>x.a&&x.r>0&&x.r<=x.a*.2);if(!n.length)return;try{sessionStorage.setItem("keu-al","1")}catch(e){}
- sheet(`<h3>Jatah hampir habis</h3>${n.map(x=>{const c=cat("exp",x.c);return `<div class="it" style="box-shadow:none;background:none;padding:8px 0;margin:0;cursor:default"><span class="ic">${c[1]}</span><div class="mid"><b>${esc(c[3]||x.c)}</b><small>Sisa ${rp(x.r)} dari ${rp(x.a)}</small></div><b>${Math.round(x.r/x.a*100)}%</b></div>`}).join("")}<button class="btn" onclick="cl()">Mengerti</button><button class="btn out" onclick="cl();goAl()">Lihat alokasi</button>`)}
+ S.al=S.al||{on:true,list:[]};const L=S.al.list,old=AF.id&&L.find(x=>x.id===AF.id),nm=(AF.n||"").trim().slice(0,30)||(old?old.name:"Alokasi "+(L.length+1));
+ if(old){old.name=nm;old.total=T;old.it=it;if(AF.rs)old.s=ds(new Date())}
+ else{const a={id:S.nid++,name:nm,total:T,it,s:ds(new Date())};L.push(a);AI=a.id}
+ save();st="al";cl();render()}
+function alChk(){if(!alAny())return;try{if(sessionStorage.getItem("keu-al"))return}catch(e){}
+ const n=alFlat().filter(x=>x.a&&x.r>0&&x.r<=x.a*.2);if(!n.length)return;try{sessionStorage.setItem("keu-al","1")}catch(e){}
+ const m=alL().length>1;
+ sheet(`<h3>Jatah hampir habis</h3>${n.map(x=>{const c=cat("exp",x.c);return `<div class="it" style="box-shadow:none;background:none;padding:8px 0;margin:0;cursor:default"><span class="ic">${c[1]}</span><div class="mid"><b>${esc(c[3]||x.c)}</b><small>${m?esc(x.n)+" · ":""}Sisa ${rp(x.r)} dari ${rp(x.a)}</small></div><b>${Math.round(x.r/x.a*100)}%</b></div>`}).join("")}<button class="btn" onclick="cl()">Mengerti</button><button class="btn out" onclick="cl();goAl()">Lihat alokasi</button>`)}
 /* Setelan */
 const rsh=()=>`<div class="card"><b>Reset data</b><small class="rl">Hapus semua catatan dan akun, lalu mulai dari awal. Tidak bisa dibatalkan, jadi cadangkan dulu.</small><button class="btn out dg" style="margin-top:12px" onclick="rs1()">Reset semua data</button><small class="rl" id="rm" role="status"></small></div>`;
 /* Versi aplikasi */
-const VER="2026.12.11-2";
+const VER="2026.12.11-3";
 const upc=()=>`<div class="card"><b>Versi aplikasi</b><small class="rl">Versi ${VER}. Kalau tampilan belum berubah setelah file di GitHub diperbarui, tekan tombol di bawah. Catatanmu tidak terhapus.</small><button class="btn out" style="margin-top:12px" onclick="upd()">Perbarui aplikasi</button><small class="rl" id="um" role="status"></small></div>`;
 async function upd(){const m=$("#um");if(m)m.textContent="Memuat versi terbaru…";
  try{await fetch(location.pathname,{cache:"reload"})}catch(e){if(m){m.textContent="Tidak bisa memeriksa. Pastikan internet aktif.";m.style.color="var(--r)"}return}
